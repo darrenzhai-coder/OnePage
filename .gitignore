@@ -1,0 +1,27 @@
+# 依赖与构建产物
+node_modules/
+dist/
+target/
+*.log
+.env
+
+# OCR 运行时大文件（不入库，由 scripts/verify-ocr-runtime.ps1 校验）
+app-skeleton/src-tauri/binaries/*.dll
+app-skeleton/src-tauri/binaries/*.exe
+app-skeleton/src-tauri/resources/tessdata/
+
+# 阶段产物与审计留痕（本地证据，不进版本库）
+artifacts/
+_audit/
+_review/
+*.blend
+
+# 提交物与系统杂项
+submissions/
+Thumbs.db
+Desktop.ini
+
+# 用户真实截图（含个人信息，不入库；OCR 单测用文本，不依赖图片）
+fixtures/ocr-samples/
+
+release-out/

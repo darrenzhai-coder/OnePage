@@ -1,0 +1,394 @@
+{
+  "schema": "onepage.thirdparty.manifest/1",
+  "generated_at": "2026-10-22T18:50:14",
+  "generated_from": "app-skeleton/src-tauri/binaries + resources/tessdata",
+  "note": "本清单记录 OCR 运行时与依赖 DLL 的精确指纹。binaries/*.dll、*.exe、tessdata/ 不入 git，克隆后必须按本清单校验，缺一即视为运行时损坏。",
+  "todo_before_release": [
+    "为每条补 source（可复现的下载地址或构建来源）",
+    "为每条补 version，并核实 license（license_verified 置 true）",
+    "生成 THIRD-PARTY-LICENSES.md 归集全部许可证正文",
+    "裁剪未使用的依赖（libcurl/libssh2/openjp2 等疑似仅 Tesseract 可选依赖）"
+  ],
+  "entries": [
+    {
+      "path": "app-skeleton/src-tauri/binaries/archive.dll",
+      "bytes": 787456,
+      "sha256": "055b9f4c3e0c6284cbe5de21c6afda891d7a77a8ae4f8aecb88c8b11c3268f27",
+      "version": null,
+      "source": null,
+      "license": "BSD-2-Clause",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/charset.dll",
+      "bytes": 12800,
+      "sha256": "4983c202d0424ad6e271741fb9453b7a833bb1697854bc37046db39618234f14",
+      "version": null,
+      "source": null,
+      "license": "LGPL-2.1 (UNCONFIRMED)",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/concrt140.dll",
+      "bytes": 374200,
+      "sha256": "54716f0738af891f283d213b5c8d11b25896bb8ee3097d301eae718560cf974e",
+      "version": null,
+      "source": null,
+      "license": "MS-Redistributable",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/deflate.dll",
+      "bytes": 177664,
+      "sha256": "6dd36dd208f18c6b44b3a78ae2c9462f28430e39b7e5bdb00faaec22b495021b",
+      "version": null,
+      "source": null,
+      "license": "Zlib",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/gif-7.dll",
+      "bytes": 44544,
+      "sha256": "3d84b3da03a4cdc1d6f30fc8ff362afc17f4e149ce60f4fa5fd77c4e9dfeb292",
+      "version": null,
+      "source": null,
+      "license": "MIT",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/iconv.dll",
+      "bytes": 1086464,
+      "sha256": "4fe67a10b7455892ac546d79bc0b2ab2e3483135495255ea2c31d2c794c28e38",
+      "version": null,
+      "source": null,
+      "license": "LGPL-2.1 (UNCONFIRMED)",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/icudt78.dll",
+      "bytes": 33110528,
+      "sha256": "18dd8e1881c5d378de868f8f2c2309d95d3f6757ef40868b76657e7a1f061a51",
+      "version": null,
+      "source": null,
+      "license": "Unicode-3.0",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/icuuc78.dll",
+      "bytes": 2728448,
+      "sha256": "af525f3cb120014ded7c1b5c346ea00a5a488dee5d17b18e0172b6421e730737",
+      "version": null,
+      "source": null,
+      "license": "Unicode-3.0",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/jpeg8.dll",
+      "bytes": 694784,
+      "sha256": "c8ae4649b8bcf41ec8bfd359bd6239ff7622e2041554cee3e99f740698db848f",
+      "version": null,
+      "source": null,
+      "license": "BSD-3-Clause",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/leptonica-1.87.0.dll",
+      "bytes": 2715648,
+      "sha256": "d6811b6831f4628383431c88b3862b527de1e7d1a3f77fa322642e2b6b61378f",
+      "version": null,
+      "source": null,
+      "license": "BSD-2-Clause",
+      "license_verified": false,
+      "required_for": "ocr"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/Lerc.dll",
+      "bytes": 548864,
+      "sha256": "451cd3d0eaede32c199886717ec7484b8ca7effda47ee89febea957540058975",
+      "version": null,
+      "source": null,
+      "license": "Apache-2.0",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/libbz2.dll",
+      "bytes": 77824,
+      "sha256": "7f3ddbb88b670d79ada028480067ccdf240601319128e40eec8dce1daf4a9238",
+      "version": null,
+      "source": null,
+      "license": "bzip2-1.0.6",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/libcrypto-3-x64.dll",
+      "bytes": 7203840,
+      "sha256": "7ff26fb03c914b87e22f55c6abed6eda0bfbfc628f9c1f1fde67993ddf1f8d47",
+      "version": null,
+      "source": null,
+      "license": "Apache-2.0",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/libcurl.dll",
+      "bytes": 808448,
+      "sha256": "de5bbb95bfb356bb2f8e94582f09f2ff348f2234e48954ff1485e0eda6b145cb",
+      "version": null,
+      "source": null,
+      "license": "curl",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/liblzma.dll",
+      "bytes": 188416,
+      "sha256": "8439ed3564a8dbbf6355e29c92e88fdf1f6dee096504149fc051104155c868a9",
+      "version": null,
+      "source": null,
+      "license": "0BSD",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/libpng16.dll",
+      "bytes": 198656,
+      "sha256": "d4547a7b9f58e4525be0e8b16cb688e16f314ad8e199456c7217dc8835ad4152",
+      "version": null,
+      "source": null,
+      "license": "libpng-2.0",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/libsharpyuv.dll",
+      "bytes": 25600,
+      "sha256": "09e089c9ad5da983f04e98ccc8f41de1750b0a351370a4d42b9080c3e68eac50",
+      "version": null,
+      "source": null,
+      "license": "BSD-3-Clause",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/libssh2.dll",
+      "bytes": 260608,
+      "sha256": "69c35872dae1ed72e67388a4c64d51004dd15fc1be0901b2025da721d1496bb4",
+      "version": null,
+      "source": null,
+      "license": "BSD-3-Clause",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/libwebp.dll",
+      "bytes": 382976,
+      "sha256": "9e13857e99f7fa275aa7870393322d3d54dc55d0a9293098f60f199ae070d235",
+      "version": null,
+      "source": null,
+      "license": "BSD-3-Clause",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/libwebpmux.dll",
+      "bytes": 43008,
+      "sha256": "dfa99a3245a78c0ea006907a52705aa07413200c38a190a6ad6e3839455705f3",
+      "version": null,
+      "source": null,
+      "license": "BSD-3-Clause",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/libxml2.dll",
+      "bytes": 1221632,
+      "sha256": "5955b2406eb7c3510a74dd794550a740b0d61e89f7159c102b59d3d58fa10ed5",
+      "version": null,
+      "source": null,
+      "license": "MIT",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/lz4.dll",
+      "bytes": 126464,
+      "sha256": "4d747c9c0d4ad4d5d3b205da03920dc304719f0a4f12e1ea83c2b5cbde27a89f",
+      "version": null,
+      "source": null,
+      "license": "BSD-2-Clause",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/msvcp140.dll",
+      "bytes": 643512,
+      "sha256": "7c26614e1d733892c2deac7e245ce115504b1d80592dd0a01b08e3e5a55f89ca",
+      "version": null,
+      "source": null,
+      "license": "MS-Redistributable",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/msvcp140_1.dll",
+      "bytes": 35768,
+      "sha256": "206c931bf90fdad8816de3b5e2ef80b2bcaa9406c89ecc05fe6fddffe251e982",
+      "version": null,
+      "source": null,
+      "license": "MS-Redistributable",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/msvcp140_2.dll",
+      "bytes": 274872,
+      "sha256": "d50d7883f20d1dc6191768d3746f52dd9cac89c346ffaed5be1f110c2f34a838",
+      "version": null,
+      "source": null,
+      "license": "MS-Redistributable",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/openjp2.dll",
+      "bytes": 360448,
+      "sha256": "5d11a0abfa2b679c22f0d91df66bd2abc83acb6988b050ad9e75ea0b0025e2b0",
+      "version": null,
+      "source": null,
+      "license": "BSD-2-Clause",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/psl-5.dll",
+      "bytes": 77312,
+      "sha256": "24a1963f1684f342fbd2740c498cddd8f4dbf12846414d2b95637a1a24f86ba1",
+      "version": null,
+      "source": null,
+      "license": "MIT (UNCONFIRMED)",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/README.md",
+      "bytes": 581,
+      "sha256": "b375faa667ff6cefcaaa7f720f8f79742eff379bf9e57a55f20ccd121dd0ff1c",
+      "version": null,
+      "source": null,
+      "license": null,
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/tesseract-x86_64-pc-windows-msvc.exe",
+      "bytes": 68096,
+      "sha256": "dbb075afe525e32639d9a62133100c512e0a3b88e2c45e06bfad8683cd3f5c34",
+      "version": null,
+      "source": null,
+      "license": "Apache-2.0",
+      "license_verified": false,
+      "required_for": "ocr"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/tesseract55.dll",
+      "bytes": 2907648,
+      "sha256": "cde298f5b430c523255e8837065ed0f9cd694ca91e080403f0c8ce7493efe5dc",
+      "version": null,
+      "source": null,
+      "license": "Apache-2.0",
+      "license_verified": false,
+      "required_for": "ocr"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/tiff.dll",
+      "bytes": 504320,
+      "sha256": "e5555ff9f826a47885c87d9a648f9823d8bf6967b7c848e4d4824abcf518e356",
+      "version": null,
+      "source": null,
+      "license": "libtiff",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/ucrtbase.dll",
+      "bytes": 1362264,
+      "sha256": "3239227d27667ba20d10a880751924e5719de0078f9fce232d149d383f7681f6",
+      "version": null,
+      "source": null,
+      "license": "MS-Redistributable",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/vcruntime140.dll",
+      "bytes": 178616,
+      "sha256": "d1f4225df2cd877dbf130d5668a021dce3f94118455ff5ec952061c30afc9ce7",
+      "version": null,
+      "source": null,
+      "license": "MS-Redistributable",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/vcruntime140_1.dll",
+      "bytes": 50112,
+      "sha256": "a7146c08f89fe5b04541ab507cdb59ff7b44534d4ba3c668a426c6450a03434e",
+      "version": null,
+      "source": null,
+      "license": "MS-Redistributable",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/zlib.dll",
+      "bytes": 90624,
+      "sha256": "f4f26ea6300c8449daad4650915e01ac80aafc6ca8b73a50be450f1fb66cdd63",
+      "version": null,
+      "source": null,
+      "license": "Zlib",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/binaries/zstd.dll",
+      "bytes": 657408,
+      "sha256": "fcc1dc71b7df5489e37a78abab9c31d763570d55e93c67f388058c41c0d7b8df",
+      "version": null,
+      "source": null,
+      "license": "BSD-3-Clause",
+      "license_verified": false,
+      "required_for": "support"
+    },
+    {
+      "path": "app-skeleton/src-tauri/resources/tessdata/chi_sim.traineddata",
+      "bytes": 2469156,
+      "sha256": "a5fcb6f0db1e1d6d8522f39db4e848f05984669172e584e8d76b6b3141e1f730",
+      "version": null,
+      "source": null,
+      "license": null,
+      "license_verified": false,
+      "required_for": "ocr"
+    },
+    {
+      "path": "app-skeleton/src-tauri/resources/tessdata/eng.traineddata",
+      "bytes": 4113088,
+      "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+      "version": null,
+      "source": null,
+      "license": null,
+      "license_verified": false,
+      "required_for": "ocr"
+    }
+  ]
+}

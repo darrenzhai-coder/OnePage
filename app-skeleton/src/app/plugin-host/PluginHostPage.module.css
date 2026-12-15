@@ -1,0 +1,42 @@
+.hint,
+.muted {
+  color: var(--app-text-muted);
+  font-size: 12px;
+}
+
+.switchRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.error {
+  color: var(--app-danger);
+  margin: 8px 0;
+}
+
+.pluginCard {
+  margin-top: 12px;
+  background: var(--app-surface);
+  color: var(--app-text);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-lg);
+  box-shadow: var(--app-shadow-sm);
+  padding: 16px;
+  display: inline-block;
+}
+
+.pluginMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 8px;
+}
+
+.pluginFrame {
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
+  background: var(--app-surface);
+  display: block;
+}

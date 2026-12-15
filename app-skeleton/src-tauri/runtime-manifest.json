@@ -1,0 +1,359 @@
+﻿{
+    "generated_at":  "2026-10-22 19:16:14",
+    "generator":  "Get-FileHash SHA256 (manual inventory)",
+    "root":  "app-skeleton/src-tauri",
+    "file_count":  70,
+    "total_bytes":  66615770,
+    "files":  [
+                  {
+                      "path":  "binaries/archive.dll",
+                      "sha256":  "055b9f4c3e0c6284cbe5de21c6afda891d7a77a8ae4f8aecb88c8b11c3268f27",
+                      "bytes":  787456
+                  },
+                  {
+                      "path":  "binaries/charset.dll",
+                      "sha256":  "4983c202d0424ad6e271741fb9453b7a833bb1697854bc37046db39618234f14",
+                      "bytes":  12800
+                  },
+                  {
+                      "path":  "binaries/concrt140.dll",
+                      "sha256":  "54716f0738af891f283d213b5c8d11b25896bb8ee3097d301eae718560cf974e",
+                      "bytes":  374200
+                  },
+                  {
+                      "path":  "binaries/deflate.dll",
+                      "sha256":  "6dd36dd208f18c6b44b3a78ae2c9462f28430e39b7e5bdb00faaec22b495021b",
+                      "bytes":  177664
+                  },
+                  {
+                      "path":  "binaries/gif-7.dll",
+                      "sha256":  "3d84b3da03a4cdc1d6f30fc8ff362afc17f4e149ce60f4fa5fd77c4e9dfeb292",
+                      "bytes":  44544
+                  },
+                  {
+                      "path":  "binaries/iconv.dll",
+                      "sha256":  "4fe67a10b7455892ac546d79bc0b2ab2e3483135495255ea2c31d2c794c28e38",
+                      "bytes":  1086464
+                  },
+                  {
+                      "path":  "binaries/icudt78.dll",
+                      "sha256":  "18dd8e1881c5d378de868f8f2c2309d95d3f6757ef40868b76657e7a1f061a51",
+                      "bytes":  33110528
+                  },
+                  {
+                      "path":  "binaries/icuuc78.dll",
+                      "sha256":  "af525f3cb120014ded7c1b5c346ea00a5a488dee5d17b18e0172b6421e730737",
+                      "bytes":  2728448
+                  },
+                  {
+                      "path":  "binaries/jpeg8.dll",
+                      "sha256":  "c8ae4649b8bcf41ec8bfd359bd6239ff7622e2041554cee3e99f740698db848f",
+                      "bytes":  694784
+                  },
+                  {
+                      "path":  "binaries/leptonica-1.87.0.dll",
+                      "sha256":  "d6811b6831f4628383431c88b3862b527de1e7d1a3f77fa322642e2b6b61378f",
+                      "bytes":  2715648
+                  },
+                  {
+                      "path":  "binaries/Lerc.dll",
+                      "sha256":  "451cd3d0eaede32c199886717ec7484b8ca7effda47ee89febea957540058975",
+                      "bytes":  548864
+                  },
+                  {
+                      "path":  "binaries/libbz2.dll",
+                      "sha256":  "7f3ddbb88b670d79ada028480067ccdf240601319128e40eec8dce1daf4a9238",
+                      "bytes":  77824
+                  },
+                  {
+                      "path":  "binaries/libcrypto-3-x64.dll",
+                      "sha256":  "7ff26fb03c914b87e22f55c6abed6eda0bfbfc628f9c1f1fde67993ddf1f8d47",
+                      "bytes":  7203840
+                  },
+                  {
+                      "path":  "binaries/libcurl.dll",
+                      "sha256":  "de5bbb95bfb356bb2f8e94582f09f2ff348f2234e48954ff1485e0eda6b145cb",
+                      "bytes":  808448
+                  },
+                  {
+                      "path":  "binaries/liblzma.dll",
+                      "sha256":  "8439ed3564a8dbbf6355e29c92e88fdf1f6dee096504149fc051104155c868a9",
+                      "bytes":  188416
+                  },
+                  {
+                      "path":  "binaries/libpng16.dll",
+                      "sha256":  "d4547a7b9f58e4525be0e8b16cb688e16f314ad8e199456c7217dc8835ad4152",
+                      "bytes":  198656
+                  },
+                  {
+                      "path":  "binaries/libsharpyuv.dll",
+                      "sha256":  "09e089c9ad5da983f04e98ccc8f41de1750b0a351370a4d42b9080c3e68eac50",
+                      "bytes":  25600
+                  },
+                  {
+                      "path":  "binaries/libssh2.dll",
+                      "sha256":  "69c35872dae1ed72e67388a4c64d51004dd15fc1be0901b2025da721d1496bb4",
+                      "bytes":  260608
+                  },
+                  {
+                      "path":  "binaries/libwebp.dll",
+                      "sha256":  "9e13857e99f7fa275aa7870393322d3d54dc55d0a9293098f60f199ae070d235",
+                      "bytes":  382976
+                  },
+                  {
+                      "path":  "binaries/libwebpmux.dll",
+                      "sha256":  "dfa99a3245a78c0ea006907a52705aa07413200c38a190a6ad6e3839455705f3",
+                      "bytes":  43008
+                  },
+                  {
+                      "path":  "binaries/libxml2.dll",
+                      "sha256":  "5955b2406eb7c3510a74dd794550a740b0d61e89f7159c102b59d3d58fa10ed5",
+                      "bytes":  1221632
+                  },
+                  {
+                      "path":  "binaries/lz4.dll",
+                      "sha256":  "4d747c9c0d4ad4d5d3b205da03920dc304719f0a4f12e1ea83c2b5cbde27a89f",
+                      "bytes":  126464
+                  },
+                  {
+                      "path":  "binaries/msvcp140.dll",
+                      "sha256":  "7c26614e1d733892c2deac7e245ce115504b1d80592dd0a01b08e3e5a55f89ca",
+                      "bytes":  643512
+                  },
+                  {
+                      "path":  "binaries/msvcp140_1.dll",
+                      "sha256":  "206c931bf90fdad8816de3b5e2ef80b2bcaa9406c89ecc05fe6fddffe251e982",
+                      "bytes":  35768
+                  },
+                  {
+                      "path":  "binaries/msvcp140_2.dll",
+                      "sha256":  "d50d7883f20d1dc6191768d3746f52dd9cac89c346ffaed5be1f110c2f34a838",
+                      "bytes":  274872
+                  },
+                  {
+                      "path":  "binaries/openjp2.dll",
+                      "sha256":  "5d11a0abfa2b679c22f0d91df66bd2abc83acb6988b050ad9e75ea0b0025e2b0",
+                      "bytes":  360448
+                  },
+                  {
+                      "path":  "binaries/psl-5.dll",
+                      "sha256":  "24a1963f1684f342fbd2740c498cddd8f4dbf12846414d2b95637a1a24f86ba1",
+                      "bytes":  77312
+                  },
+                  {
+                      "path":  "binaries/tesseract-x86_64-pc-windows-msvc.exe",
+                      "sha256":  "dbb075afe525e32639d9a62133100c512e0a3b88e2c45e06bfad8683cd3f5c34",
+                      "bytes":  68096
+                  },
+                  {
+                      "path":  "binaries/tesseract55.dll",
+                      "sha256":  "cde298f5b430c523255e8837065ed0f9cd694ca91e080403f0c8ce7493efe5dc",
+                      "bytes":  2907648
+                  },
+                  {
+                      "path":  "binaries/tiff.dll",
+                      "sha256":  "e5555ff9f826a47885c87d9a648f9823d8bf6967b7c848e4d4824abcf518e356",
+                      "bytes":  504320
+                  },
+                  {
+                      "path":  "binaries/ucrtbase.dll",
+                      "sha256":  "3239227d27667ba20d10a880751924e5719de0078f9fce232d149d383f7681f6",
+                      "bytes":  1362264
+                  },
+                  {
+                      "path":  "binaries/vcruntime140.dll",
+                      "sha256":  "d1f4225df2cd877dbf130d5668a021dce3f94118455ff5ec952061c30afc9ce7",
+                      "bytes":  178616
+                  },
+                  {
+                      "path":  "binaries/vcruntime140_1.dll",
+                      "sha256":  "a7146c08f89fe5b04541ab507cdb59ff7b44534d4ba3c668a426c6450a03434e",
+                      "bytes":  50112
+                  },
+                  {
+                      "path":  "binaries/zlib.dll",
+                      "sha256":  "f4f26ea6300c8449daad4650915e01ac80aafc6ca8b73a50be450f1fb66cdd63",
+                      "bytes":  90624
+                  },
+                  {
+                      "path":  "binaries/zstd.dll",
+                      "sha256":  "fcc1dc71b7df5489e37a78abab9c31d763570d55e93c67f388058c41c0d7b8df",
+                      "bytes":  657408
+                  },
+                  {
+                      "path":  "resources/tessdata/chi_sim.traineddata",
+                      "sha256":  "a5fcb6f0db1e1d6d8522f39db4e848f05984669172e584e8d76b6b3141e1f730",
+                      "bytes":  2469156
+                  },
+                  {
+                      "path":  "resources/tessdata/eng.traineddata",
+                      "sha256":  "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+                      "bytes":  4113088
+                  },
+                  {
+                      "path":  "resources/tessdata/configs/alto",
+                      "sha256":  "23a038ff290c7471a1a8aa4b5d23e310b0bf49f718480dad6b619a7d06eca330",
+                      "bytes":  23
+                  },
+                  {
+                      "path":  "resources/tessdata/configs/ambigs.train",
+                      "sha256":  "717e534fd4330ed3f9bdb006f0465aa2633cca866786a8f8d469dbd4b01c10c2",
+                      "bytes":  146
+                  },
+                  {
+                      "path":  "resources/tessdata/configs/api_config",
+                      "sha256":  "2929bc0f1d2ba77f28cfc230f7b835b2b54038c0f9d2e8e4c5ada43803c999fd",
+                      "bytes":  26
+                  },
+                  {
+                      "path":  "resources/tessdata/configs/bazaar",
+                      "sha256":  "8ed339ba12c0b0dd7298d5cdad5485aaaf075f244b6bbd81bc68cdc62e51414b",
+                      "bytes":  113
+                  },
+                  {
+                      "path":  "resources/tessdata/configs/bigram",
+                      "sha256":  "65e6583abc617a34d4091285181f2493d312c296a85629ac3c092d3b93b6e554",
+                      "bytes":  129
+                  },
+                  {
+                      "path":  "resources/tessdata/configs/box.train",
+                      "sha256":  "a421355e3488bf3fdfc14a1bdcca08c6f6414ec92c53f0eea22317c868c1a623",
+                      "bytes":  311
+                  },
+                  {
+                      "path":  "resources/tessdata/configs/box.train.stderr",
+                      "sha256":  "3e62cd37d2383abf0c6dfa5ba39fd1187fcff6856c4f4f27ea1554cb4c1874d2",
+                      "bytes":  311
+                  },
+                  {
+                      "path":  "resources/tessdata/configs/digits",
+                      "sha256":  "e757d95bb1e51444860ea10d7f2c8bb8a0c9c4ccc58a0e8c67e8dc2933a56e2e",
+                      "bytes":  37
+                  },
+                  {
+                      "path":  "resources/tessdata/configs/get.images",
+                      "sha256":  "28c774c157a2f48d835a1d58f5a35dd70106c136e176572ee43bbf46f3d65c92",
+                      "bytes":  24
+                  },
+                  {
+                      "path":  "resources/tessdata/configs/hocr",
+                      "sha256":  "d6a7ec7c5143317a59fce2393054f6b7a8261824b934e7426fdd24febc929ad6",
+                      "bytes":  40
+                  },
+                  {
+                      "path":  "resources/tessdata/configs/inter",
+                      "sha256":  "46303bf83668e446f4966d1ebf7418ad9f0c5e08836bc59d98cae3bbfc3aee9d",
+                      "bytes":  59
+                  },
+                  {
+                      "path":  "resources/tessdata/configs/kannada",
+                      "sha256":  "7d34fec99283142a3a22d157dc5cc8824b93ee923e576e6bfd1b026039c2e8f0",
+                      "bytes":  101
+                  },
+                  {
+                      "path":  "resources/tessdata/configs/linebox",
+                      "sha256":  "eb0279527b009a53432a9e1dde85bf42814901393546bc365bb61837f83355c9",
+                      "bytes":  70
+                  },
+                  {
+                      "path":  "resources/tessdata/configs/logfile",
+                      "sha256":  "5eed5e41e5fbbf0862836c0e4cda7821f8e08441645858ec6821ab41d926e195",
+                      "bytes":  25
+                  },
+                  {
+                      "path":  "resources/tessdata/configs/lstm.train",
+                      "sha256":  "3d1f8e5ab4e41467fdd938dc4d266eea081b477f8d74ab6b198dd1d854b5301c",
+                      "bytes":  282
+                  },
+                  {
+                      "path":  "resources/tessdata/configs/lstmbox",
+                      "sha256":  "61255d1b7c9df76b673ff43d2d91cda7f4c3c2e7d7f0643a71b212739833017e",
+                      "bytes":  26
+                  },
+                  {
+                      "path":  "resources/tessdata/configs/lstmdebug",
+                      "sha256":  "62d40d7a7d80315e10cdca2561d2ddf2981f53dfdbd567513b04d36f3add7f4e",
+                      "bytes":  98
+                  },
+                  {
+                      "path":  "resources/tessdata/configs/makebox",
+                      "sha256":  "a8fe20a2bc9ff1e9e8ed06d56845336c978627b8e965600abd63f1f412c18ffe",
+                      "bytes":  26
+                  },
+                  {
+                      "path":  "resources/tessdata/configs/page",
+                      "sha256":  "6e4b43f27a77124e66c87fce8de518ff81e918d3cc36fe71a3d01179c1856a07",
+                      "bytes":  67
+                  },
+                  {
+                      "path":  "resources/tessdata/configs/pdf",
+                      "sha256":  "54d56e81dfefe289b0d2e4c7bc9bbe662711f5b8255c128b73bcd66efb6bba1a",
+                      "bytes":  22
+                  },
+                  {
+                      "path":  "resources/tessdata/configs/quiet",
+                      "sha256":  "8a93fad8251f61b5f17b8628203a0e068c71e0907cd63012ab22afb7b560fce3",
+                      "bytes":  21
+                  },
+                  {
+                      "path":  "resources/tessdata/configs/rebox",
+                      "sha256":  "73ca35d7d71084fb88e2eb9a5c53ad91682754b3aecb918dece7591ec22a0b26",
+                      "bytes":  65
+                  },
+                  {
+                      "path":  "resources/tessdata/configs/strokewidth",
+                      "sha256":  "ffb140aadd3e26d0d9b3b355d592b50cff8b2c3ce0394b4a6de4fabc1c0942c9",
+                      "bytes":  377
+                  },
+                  {
+                      "path":  "resources/tessdata/configs/tsv",
+                      "sha256":  "59d079bb75d8b3d7c839a3564580cb559e362c93a9d70f234e421c0c3e767e04",
+                      "bytes":  22
+                  },
+                  {
+                      "path":  "resources/tessdata/configs/txt",
+                      "sha256":  "9bcbdbe285fd3a024be563cb237751ceb3435d86610e231f08894023321af5d7",
+                      "bytes":  166
+                  },
+                  {
+                      "path":  "resources/tessdata/configs/unlv",
+                      "sha256":  "1b02e7801de71f0757a26ba6d749e9182a0d9971929966bebb67f99db8733f40",
+                      "bytes":  45
+                  },
+                  {
+                      "path":  "resources/tessdata/configs/wordstrbox",
+                      "sha256":  "9d1787cdce085ad36dc9d6ba6b2702ac262beaf06a0bb4a0b84355f6458261e5",
+                      "bytes":  29
+                  },
+                  {
+                      "path":  "resources/tessdata/tessconfigs/batch",
+                      "sha256":  "d91107c3a8c1c311b00c64aee56cbce4d48894c6e5762165f1ec7871c7b7bf4e",
+                      "bytes":  49
+                  },
+                  {
+                      "path":  "resources/tessdata/tessconfigs/batch.nochop",
+                      "sha256":  "5acabb534cfd4fd8fe111c854955e1ffa9390619ef43775b1a5fbaf5283f68bb",
+                      "bytes":  37
+                  },
+                  {
+                      "path":  "resources/tessdata/tessconfigs/matdemo",
+                      "sha256":  "d098cdf6ffe691ccc9dfa4490603f6ae33cdd313010cedfa50007ebde3ddd2d0",
+                      "bytes":  243
+                  },
+                  {
+                      "path":  "resources/tessdata/tessconfigs/msdemo",
+                      "sha256":  "0ed753a05ea60766f4269d81873b6390e937ea2df1758de91c57db7e92429555",
+                      "bytes":  368
+                  },
+                  {
+                      "path":  "resources/tessdata/tessconfigs/nobatch",
+                      "sha256":  "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+                      "bytes":  1
+                  },
+                  {
+                      "path":  "resources/tessdata/tessconfigs/segdemo",
+                      "sha256":  "7ec19f77f8c76b4dfb33ec8b13e11d7685ae5c9cf6eca4e7333cce0513ddac56",
+                      "bytes":  295
+                  }
+              ]
+}

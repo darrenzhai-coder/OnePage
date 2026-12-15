@@ -1,0 +1,30 @@
+[
+  {
+    "name": "A1-consistency",
+    "result": {
+      "kind": "continuable",
+      "subagentId": "8af701ca-dc29-4a3b-a2bd-83d7ddaffa0c"
+    }
+  },
+  {
+    "name": "A2-data",
+    "result": {
+      "kind": "continuable",
+      "subagentId": "99821428-a9ed-406c-be2b-732a2da73371"
+    }
+  },
+  {
+    "name": "A3-schedule",
+    "result": {
+      "kind": "continuable",
+      "subagentId": "049b752a-2eba-4276-b241-8877236b97f6"
+    }
+  },
+  {
+    "name": "A4-acceptance",
+    "result": {
+      "kind": "continuable",
+      "subagentId": "9a26fd03-f724-439e-be82-52a222d63c46"
+    }
+  }
+]

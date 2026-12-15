@@ -1,0 +1,79 @@
+/* 主页 AI 建议卡片（F5.3）：贴右侧，可忽略 */
+
+.card {
+  position: fixed;
+  bottom: 40px;
+  right: 16px;
+  width: 272px;
+  z-index: 30;
+  padding: 10px 12px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md, 8px);
+  background: var(--app-surface);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+  animation: suggest-in 160ms var(--app-ease-out, ease-out);
+}
+
+@keyframes suggest-in {
+  from {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--app-text);
+}
+
+.close {
+  border: none;
+  background: none;
+  color: var(--app-text-muted);
+  cursor: pointer;
+  padding: 2px;
+  display: inline-flex;
+}
+
+.close:hover {
+  color: var(--app-text);
+}
+
+.text {
+  margin: 6px 0 8px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--app-text);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.apply {
+  border: none;
+  background: none;
+  color: var(--app-primary);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.apply:hover {
+  text-decoration: underline;
+}

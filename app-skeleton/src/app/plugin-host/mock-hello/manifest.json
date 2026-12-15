@@ -1,0 +1,11 @@
+{
+  "id": "com.example.mock-hello",
+  "name": "示例插件 Hello",
+  "version": "0.1.0",
+  "apiVersion": "0.1",
+  "entry": "index.html",
+  "defaultSize": { "w": 320, "h": 200 },
+  "permissions": ["task:read", "task:write"],
+  "networkAllowed": false,
+  "author": "zfk"
+}

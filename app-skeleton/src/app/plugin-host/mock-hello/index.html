@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<style>
+  body { font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif; margin: 0; padding: 12px; background: transparent; color: #1f2328; }
+  .card { border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; }
+  h4 { margin: 0 0 8px; font-size: 14px; }
+  .num { font-size: 28px; font-weight: 700; }
+  .muted { color: #6b7280; font-size: 12px; margin: 4px 0 10px; }
+  button { padding: 6px 10px; border: none; border-radius: 4px; background: #4b5563; color: #fff; cursor: pointer; font-size: 12px; }
+  button:hover { background: #374151; }
+  #log { font-size: 11px; color: #6b7280; margin-top: 8px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h4>任务总数（经数据桥读取）</h4>
+    <div class="num" id="count">…</div>
+    <div class="muted">权限：task:read, task:write</div>
+    <button id="create">创建一条示例任务</button>
+    <div id="log"></div>
+  </div>
+<script>
+(function () {
+  var seq = 0;
+  var pending = {};
+  function request(api, args) {
+    return new Promise(function (resolve, reject) {
+      var requestId = 'req-' + (++seq);
+      pending[requestId] = { resolve: resolve, reject: reject };
+      parent.postMessage({ type: 'request', payload: { requestId: requestId, api: api, args: args || [] } }, '*');
+    });
+  }
+  function log(s) {
+    document.getElementById('log').textContent += s + '\n';
+  }
+  window.addEventListener('message', function (event) {
+    var msg = event.data || {};
+    if (msg.type === 'init') {
+      log('init: theme=' + msg.payload.theme);
+      refresh();
+    } else if (msg.type === 'data') {
+      var p = pending[msg.payload.requestId];
+      if (p) { delete pending[msg.payload.requestId]; p.resolve(msg.payload.data); }
+    } else if (msg.type === 'error') {
+      var q = pending[msg.payload.requestId];
+      if (q) { delete pending[msg.payload.requestId]; q.reject(new Error(msg.payload.message)); }
+      log('error: ' + msg.payload.message);
+    }
+  });
+  function refresh() {
+    request('getTasks', [{}]).then(function (tasks) {
+      document.getElementById('count').textContent = tasks.length;
+    }).catch(function (e) {
+      document.getElementById('count').textContent = '—';
+      log('getTasks 失败: ' + e.message);
+    });
+  }
+  document.getElementById('create').addEventListener('click', function () {
+    var today = new Date().toISOString().slice(0, 10);
+    request('createTask', [{
+      title: '插件创建的示例任务',
+      form: 'deadline',
+      dueDate: today,
+      typeId: 'demo-plugin',
+      weight: 1,
+      skillTags: [],
+      crossSemester: false,
+      subtasks: [],
+      tags: ['插件']
+    }]).then(function () {
+      log('已创建示例任务');
+      refresh();
+    }).catch(function (e) { log('createTask 失败: ' + e.message); });
+  });
+  parent.postMessage({ type: 'ready' }, '*');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+.settingsWrap {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.settingsPage {
+  display: flex;
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+}
+
+.sectionNav {
+  width: 160px;
+  flex-shrink: 0;
+  position: relative;
+}
+
+/* 分区滑动指示器：与一级侧栏同一动效（transform/height 240ms ease-out） */
+.sectionIndicator {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  border-radius: var(--app-radius-md);
+  background: var(--app-primary-soft);
+  pointer-events: none;
+  transition: transform 240ms var(--app-ease-out), height 240ms var(--app-ease-out);
+}
+
+.sectionItem {
+  position: relative;
+  z-index: 1;
+  padding: 8px 10px;
+  border-radius: var(--app-radius-md);
+  cursor: pointer;
+  font-size: 13px;
+  transition: background-color var(--app-motion-fast) var(--app-ease-standard),
+    color var(--app-motion-fast) var(--app-ease-standard);
+}
+
+.sectionItem:hover {
+  background: var(--app-surface-2);
+}
+
+.sectionItemActive {
+  color: var(--app-primary);
+  font-weight: 600;
+}
+
+.sectionBody {
+  flex: 1;
+  min-width: 0;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-lg);
+  padding: 16px;
+  overflow-y: auto;
+  /* 二级分区长短不一，固定滚动条槽位避免左右跳动 */
+  scrollbar-gutter: stable;
+}
+
+.muted {
+  color: var(--app-text-muted);
+  font-size: 12px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.row label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.input {
+  padding: 6px 10px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-surface);
+  color: var(--app-text);
+  min-width: 240px;
+}
+
+.btn {
+  padding: 6px 12px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-surface);
+  color: var(--app-text);
+  cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--app-surface-2);
+}
+
+.btn:disabled {
+  color: var(--app-text-muted);
+  cursor: not-allowed;
+}
+
+.pathList {
+  font-family: Consolas, monospace;
+  font-size: 12px;
+  background: var(--app-surface-2);
+  border-radius: var(--app-radius-sm);
+  padding: 8px 10px;
+  word-break: break-all;
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid var(--app-border);
+  margin: 16px 0;
+}
+
+/* 标题线揭示（动效库「Line Reveal」）：进入分区时短线自左向右画出 */
+.sectionBody h3 {
+  position: relative;
+  display: inline-block;
+  margin-bottom: 14px;
+}
+
+.sectionBody h3::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -5px;
+  width: 100%;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--app-primary);
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: line-reveal 320ms var(--app-ease-out) 60ms forwards;
+}
+
+@keyframes line-reveal {
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sectionIndicator {
+    transition: none;
+  }
+  .sectionBody h3::after {
+    animation: none;
+    transform: scaleX(1);
+  }
+}

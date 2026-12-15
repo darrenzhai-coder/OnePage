@@ -1,0 +1,33 @@
+{
+  "_说明": "字段级期望值。title/dueDate/courseName 三项分别计分，缺项不计入分母。",
+  "_基准时间": "2026-10-20",
+  "_课程表": ["通信原理", "大学物理", "高等数学", "英语"],
+  "sample-01-group-notice.txt": {
+    "count": 3,
+    "check": [
+      { "index": 0, "title": "提交实验报告", "dueDate": "2026-10-08", "courseName": "通信原理" },
+      { "index": 1, "courseName": "大学物理", "dueDate": "2026-10-28" },
+      { "index": 2, "courseName": "高等数学", "dueDate": "2026-10-09" }
+    ]
+  },
+  "sample-02-course-table.txt": {
+    "count": 3,
+    "check": [
+      { "index": 0, "courseName": "通信原理" },
+      { "index": 1, "courseName": "大学物理" }
+    ]
+  },
+  "sample-03-lab-report.txt": {
+    "count": 3,
+    "check": [
+      { "index": 0, "courseName": "大学物理" },
+      { "index": 1, "dueDate": "2026-10-12" }
+    ]
+  },
+  "sample-04-exam-notice.txt": {
+    "count": 2,
+    "check": [
+      { "index": 0, "courseName": "英语", "dueDate": "2026-11-03" }
+    ]
+  }
+}

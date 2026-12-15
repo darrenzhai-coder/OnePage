@@ -1,0 +1,30 @@
+[
+  {
+    "name": "B1-data2",
+    "result": {
+      "kind": "continuable",
+      "subagentId": "82328766-fe12-4e7e-9898-64b0738c008b"
+    }
+  },
+  {
+    "name": "B2-schedule2",
+    "result": {
+      "kind": "continuable",
+      "subagentId": "9d2f8232-605c-4644-bb02-2b8ffb4ddbcb"
+    }
+  },
+  {
+    "name": "B3-accept2",
+    "result": {
+      "kind": "continuable",
+      "subagentId": "b651bcbd-fc96-4c01-b2e1-4423becf9e16"
+    }
+  },
+  {
+    "name": "B4-consistency2",
+    "result": {
+      "kind": "continuable",
+      "subagentId": "fda7cd67-1224-4ad9-aca4-5b59d18b36cb"
+    }
+  }
+]

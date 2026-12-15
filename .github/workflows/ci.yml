@@ -1,0 +1,116 @@
+name: ci
+
+# 说明（P3-4）：本文件存在于本地仓库，但当前仓库**没有远端**，因此这些 job
+# 从未在 GitHub 上实际跑过。下面每个 job 的等价命令都已在本地手工执行过，
+# 证据见 EVIDENCE.md 的 E{n} 条目与 artifacts/phase3/ci/*.log。
+# 不得据此认为「CI 通过」。
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  frontend:
+    name: frontend · tsc --noEmit + vitest run
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: app-skeleton
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+          cache-dependency-path: app-skeleton/pnpm-lock.yaml
+
+      - name: pnpm install
+        run: pnpm install --frozen-lockfile
+
+      - name: tsc --noEmit
+        run: pnpm exec tsc --noEmit
+
+      - name: vitest run
+        run: pnpm exec vitest run
+
+  rust:
+    name: rust · cargo test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app-skeleton/src-tauri
+
+      - name: cargo test
+        run: cargo test --manifest-path app-skeleton/src-tauri/Cargo.toml
+
+  package-smoke:
+    name: package-smoke · 打包冒烟（需 OCR 运行时）
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: app-skeleton
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+          cache-dependency-path: app-skeleton/pnpm-lock.yaml
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: pnpm install
+        run: pnpm install --frozen-lockfile
+
+      # OCR 运行时（33 个 dll + tesseract sidecar + tessdata）被 .gitignore 排除，
+      # 干净 clone 里没有它们。缺了就不是可交付安装包，因此这里显式失败并列出缺项，
+      # 而不是让 tauri build 抛一个看不出原因的错。补法见 docs/RELEASE-NOTES-0.2.0.md。
+      - name: OCR 运行时前置检查
+        shell: pwsh
+        run: |
+          $missing = @()
+          $bin = 'src-tauri/binaries'
+          $td  = 'src-tauri/resources/tessdata'
+          if (-not (Test-Path "$bin/tesseract-x86_64-pc-windows-msvc.exe")) { $missing += "$bin/tesseract-x86_64-pc-windows-msvc.exe" }
+          $dlls = @(Get-ChildItem $bin -Filter *.dll -ErrorAction SilentlyContinue)
+          if ($dlls.Count -lt 30) { $missing += "$bin/*.dll (found $($dlls.Count), expect 33)" }
+          if (-not (Test-Path "$td/chi_sim.traineddata")) { $missing += "$td/chi_sim.traineddata" }
+          if ($missing.Count -gt 0) {
+            Write-Host "::error::OCR 运行时缺失（$($missing.Count) 项），干净 clone 无法产出可交付安装包："
+            $missing | ForEach-Object { Write-Host "  - $_" }
+            Write-Host "补法：按 src-tauri/binaries/README.md 放置运行时后，用 scripts/verify-ocr-runtime.ps1 校验 70/70。"
+            exit 1
+          }
+          Write-Host "OCR 运行时齐备。"
+
+      - name: 打包冒烟（tauri build → NSIS）
+        run: pnpm exec tauri build
+
+      - name: 校验安装包存在
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem 'src-tauri/target/release/bundle/nsis' -Filter '*.exe' -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTime -Descending | Select-Object -First 1
+          if (-not $setup) { Write-Host '::error::no NSIS installer produced'; exit 1 }
+          if ($setup.Length -lt 20MB) { Write-Host "::error::installer suspiciously small: $($setup.Length)"; exit 1 }
+          Write-Host ("installer {0} {1} bytes" -f $setup.Name, $setup.Length)

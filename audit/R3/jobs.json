@@ -1,0 +1,30 @@
+[
+  {
+    "name": "C1-redteam",
+    "result": {
+      "kind": "continuable",
+      "subagentId": "f6509b2e-71b6-4f64-8f31-43bcf999d0f7"
+    }
+  },
+  {
+    "name": "C2-evidence",
+    "result": {
+      "kind": "continuable",
+      "subagentId": "977c0923-67a8-4d23-815d-11215fb1cd4f"
+    }
+  },
+  {
+    "name": "C3-gate",
+    "result": {
+      "kind": "continuable",
+      "subagentId": "51d09222-ac8c-443b-ba37-a921e771ed9c"
+    }
+  },
+  {
+    "name": "C4-verify",
+    "result": {
+      "kind": "continuable",
+      "subagentId": "63bb9260-b2af-4d34-8163-f4cb4aa8b8b6"
+    }
+  }
+]

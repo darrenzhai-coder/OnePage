@@ -1,0 +1,103 @@
+:root {
+  /* 配色（默认 = 预置主题「柔光 · Apple」，见 src/app/theme/presets.ts） */
+  --app-bg: #f5f5f7;
+  --app-surface: #ffffff;
+  --app-surface-2: #ececee;
+  --app-text: #1d1d1f;
+  --app-text-muted: #6e6e73;
+  --app-border: #d2d2d7;
+  --app-primary: #0071e3;
+  --app-primary-hover: #0077ed;
+  --app-primary-soft: rgba(0, 113, 227, 0.1);
+  --app-danger: #e5342b;
+  --app-warning: #b25000;
+  --app-success: #1d7a37;
+  /* F19 紧迫度四级（红/橙/黄/绿），四套主题各自覆盖，保证深色画布可读 */
+  --app-urgency-red: #e5342b;
+  --app-urgency-orange: #c2410c;
+  --app-urgency-yellow: #a16207;
+  --app-urgency-green: #1d7a37;
+  --app-radius-sm: 6px;
+  --app-radius-md: 10px;
+  --app-radius-lg: 16px;
+  --app-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --app-shadow-md: 0 8px 28px rgba(0, 0, 0, 0.08);
+
+  /* 动效：默认克制取值，单次交互 ≤ 360ms */
+  --app-motion-fast: 140ms;
+  --app-motion-base: 240ms;
+  --app-motion-slow: 360ms;
+  --app-ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --app-ease-out: cubic-bezier(0.25, 1, 0.35, 1);
+
+  /* 字号阶梯：页面标题 / 卡片标题 / 正文 / 辅助文字，跨页统一 */
+  --app-fs-page-title: 20px;
+  --app-fs-card-title: 15px;
+  --app-fs-body: 13px;
+  --app-fs-aux: 12px;
+
+  --app-font: -apple-system, 'SF Pro Text', 'Segoe UI Variable Display', 'Segoe UI',
+    'Microsoft YaHei', system-ui, sans-serif;
+
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  /* 桌面应用：文档层不滚动，杜绝整页被拖着走 */
+  overflow: hidden;
+  /* 关闭浏览器式回弹 / 下拉刷新 / 双指横滑前进后退 */
+  overscroll-behavior: none;
+}
+
+/* 注意：不要给 `*` 设 overscroll-behavior: contain。
+   它会切断滚动链——鼠标停在课表网格/时间轴这类横向滚动容器上时，
+   纵向滚轮既滚不动自己、也传不给外层页面，表现为「滚轮没反应」。
+   需要限速的容器单独设置（如 AppShell 的 .content）。 */
+body {
+  background: var(--app-bg);
+  color: var(--app-text);
+  font-family: var(--app-font);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color var(--app-motion-base) var(--app-ease-standard),
+    color var(--app-motion-base) var(--app-ease-standard);
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+/* 焦点可见（键盘可达性）：只在键盘导航时出现，不干扰鼠标操作 */
+:focus-visible {
+  outline: 2px solid var(--app-primary);
+  outline-offset: 2px;
+}
+
+/* 颜色过渡：按钮只做颜色变化，不做缩放/位移，避免点击时周围内容跟着抖 */
+button {
+  transition: background-color var(--app-motion-fast) var(--app-ease-standard),
+    border-color var(--app-motion-fast) var(--app-ease-standard),
+    color var(--app-motion-fast) var(--app-ease-standard),
+    box-shadow var(--app-motion-fast) var(--app-ease-standard);
+}
+
+/* 平滑换肤（动效库「Smooth Theme Switch」）：仅在切换主题的 320ms 内对全站做颜色过渡 */
+html[data-theme-switching] *,
+html[data-theme-switching] *::before,
+html[data-theme-switching] *::after {
+  transition: background-color 320ms var(--app-ease-standard),
+    border-color 320ms var(--app-ease-standard),
+    color 320ms var(--app-ease-standard),
+    box-shadow 320ms var(--app-ease-standard) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

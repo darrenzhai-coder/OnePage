@@ -1,0 +1,266 @@
+/* 全局 AI 抽屉（F5.3）：右侧停靠，不遮挡主内容区时可继续操作 */
+
+.drawer {
+  position: fixed;
+  top: 40px;
+  right: 0;
+  bottom: 24px;
+  width: 380px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 8px;
+  background: var(--app-surface);
+  border-left: 1px solid var(--app-border);
+  box-shadow: -10px 0 28px rgba(0, 0, 0, 0.12);
+  animation: ai-slide-in 160ms var(--app-ease-out, ease-out);
+}
+
+@keyframes ai-slide-in {
+  from {
+    transform: translateX(16px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+}
+
+.title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--app-text);
+}
+
+.iconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: var(--app-radius-sm);
+  background: transparent;
+  color: var(--app-text-muted);
+  cursor: pointer;
+}
+
+.iconBtn:hover {
+  background: var(--app-surface-2);
+  color: var(--app-text);
+}
+
+.contextRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--app-text-muted);
+  flex: none;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.muted {
+  color: var(--app-text-muted);
+}
+
+.privacy {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--app-text-muted);
+  opacity: 0.8;
+}
+
+.notice {
+  padding: 8px 10px;
+  border-radius: var(--app-radius-sm);
+  background: color-mix(in srgb, var(--app-warning) 12%, transparent);
+  color: var(--app-text);
+  font-size: 12px;
+  flex: none;
+}
+
+.link {
+  margin-left: 6px;
+  border: none;
+  background: none;
+  color: var(--app-primary);
+  cursor: pointer;
+  font-size: 12px;
+  text-decoration: underline;
+}
+
+.messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px;
+}
+
+.empty {
+  padding: 18px 4px;
+  color: var(--app-text-muted);
+  font-size: 13px;
+}
+
+.chips {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.chip {
+  text-align: left;
+  padding: 6px 10px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-surface-2);
+  color: var(--app-text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--app-primary);
+}
+
+.userMsg {
+  align-self: flex-end;
+  max-width: 86%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.aiMsg {
+  align-self: flex-start;
+  max-width: 92%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bubble {
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.userMsg .bubble {
+  background: var(--app-primary);
+  color: #fff;
+}
+
+.aiMsg .bubble {
+  background: var(--app-surface-2);
+  color: var(--app-text);
+}
+
+.applyBtn {
+  border: none;
+  background: none;
+  color: var(--app-primary);
+  font-size: 11px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.applyBtn:hover {
+  text-decoration: underline;
+}
+
+.error {
+  padding: 6px 8px;
+  font-size: 12px;
+  color: var(--app-danger);
+  background: color-mix(in srgb, var(--app-danger) 10%, transparent);
+  border-radius: var(--app-radius-sm);
+}
+
+.saveBox {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-surface-2);
+}
+
+.saveTitle {
+  font-size: 12px;
+  color: var(--app-text-muted);
+}
+
+.input {
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-surface);
+  color: var(--app-text);
+  font-size: 12px;
+}
+
+.saveRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.composer {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.textarea {
+  flex: 1;
+  resize: none;
+  padding: 7px 9px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-surface);
+  color: var(--app-text);
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.textarea:focus {
+  outline: none;
+  border-color: var(--app-primary);
+}
+
+.foot {
+  flex: none;
+  font-size: 11px;
+  color: var(--app-text-muted);
+  text-align: center;
+}

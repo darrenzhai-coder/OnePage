@@ -1,0 +1,57 @@
+{
+  "format": "student-workbench-backup",
+  "version": 1,
+  "exportedAt": "2026-11-23T19:10:00.000Z",
+  "schemaVersion": 5,
+  "tables": {
+    "task_types": [
+      {
+        "id": "default-type",
+        "name": "默认类型",
+        "color": "#047857",
+        "direction": null,
+        "investment": null,
+        "type_coefficient": 1.0
+      }
+    ],
+    "tasks": [
+      {
+        "id": "import-check-1",
+        "title": "导入校验任务",
+        "form": "deadline",
+        "due_date": "2026-11-30",
+        "type_id": "default-type",
+        "weight": 1.0,
+        "skill_tags": "[]",
+        "settled": 0,
+        "cross_semester": 0,
+        "carryover": "normal",
+        "status": "not-started",
+        "priority": "medium",
+        "progress": 0,
+        "subtasks_json": "[]",
+        "tags": "[\"导入校验\"]",
+        "created_at": "2026-11-23T19:10:00",
+        "updated_at": "2026-11-23T19:10:00"
+      }
+    ]
+  },
+  "rowCounts": {
+    "schema_version": 1,
+    "task_types": 1,
+    "semesters": 0,
+    "courses": 0,
+    "exams": 0,
+    "tasks": 1,
+    "task_dependencies": 0,
+    "task_relations": 0,
+    "goals": 0,
+    "milestones": 0,
+    "experience_cards": 0,
+    "ingest_drafts": 0,
+    "local_counters": 0,
+    "module_configs": 0,
+    "urgency_snapshots": 0,
+    "settings": 0
+  }
+}

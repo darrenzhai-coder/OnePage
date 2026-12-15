@@ -1,0 +1,43 @@
+[package]
+name = "student-workbench"
+version = "27.0.2"
+description = "寸页流年 · OnePage"
+edition = "2021"
+
+[lib]
+name = "student_workbench_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [ "tray-icon" ] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri-plugin-sql = { version = "2", features = ["sqlite"] }
+tauri-plugin-notification = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-autostart = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-fs = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-shell = "2"
+tauri-plugin-log = "2"
+tauri-plugin-clipboard-manager = "2"
+tauri-plugin-http = "2"
+tauri-plugin-store = "2"
+keyring = { version = "3", features = ["windows-native"] }
+# 课表逐格识别：按 bbox 裁切图片后再 OCR（image 已在依赖树中，显式启用 png/jpeg 解码）
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+# Windows 自带 OCR（Windows.Media.Ocr）：中文 Windows 零模型可用；失败时回退 Tesseract
+windows = { version = "0.62", features = [
+    "Foundation",
+    "Foundation_Collections",
+    "Globalization",
+    "Graphics_Imaging",
+    "Media_Ocr",
+    "Storage_Streams",
+] }
+# 与 tauri-plugin-sql 2.6 内部同一 sqlx 0.8.x 实例（通知后台线程直接读库用，见 notifier.rs）
+sqlx = { version = "0.8", features = ["sqlite", "runtime-tokio"] }

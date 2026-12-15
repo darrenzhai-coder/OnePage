@@ -1,0 +1,107 @@
+/* 帮助面板：锚定顶栏右侧的下拉卡片 */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: transparent;
+}
+
+.panel {
+  position: fixed;
+  top: 46px;
+  right: 12px;
+  z-index: 91;
+  width: 340px;
+  max-height: min(70vh, 560px);
+  display: flex;
+  flex-direction: column;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-lg);
+  box-shadow: var(--app-shadow-md);
+  outline: none;
+  animation: help-in var(--app-motion-fast) var(--app-ease-out) both;
+}
+
+@keyframes help-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.head {
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--app-border);
+}
+
+.title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.intro {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--app-text-muted);
+  line-height: 1.6;
+}
+
+.body {
+  flex: 1;
+  overflow: auto;
+  padding: 8px 16px 12px;
+}
+
+.section {
+  margin-top: 10px;
+}
+
+.heading {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--app-primary);
+}
+
+.list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--app-text);
+}
+
+.foot {
+  padding: 10px 16px;
+  border-top: 1px solid var(--app-border);
+}
+
+.onboardingBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: var(--app-radius-md);
+  cursor: pointer;
+  transition: filter var(--app-motion-fast) var(--app-ease-standard);
+}
+
+.onboardingBtn:hover {
+  filter: brightness(1.05);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}

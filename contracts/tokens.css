@@ -1,0 +1,27 @@
+:root {
+  --app-bg: #f7f7f8;
+  --app-surface: #ffffff;
+  --app-surface-2: #f2f2f3;
+  --app-text: #1f2328;
+  --app-text-muted: #6b7280;
+  --app-border: #e5e7eb;
+  --app-primary: #4b5563;
+  --app-primary-hover: #374151;
+  --app-danger: #dc2626;
+  --app-warning: #d97706;
+  --app-success: #16a34a;
+  --app-radius-sm: 4px;
+  --app-radius-md: 8px;
+  --app-radius-lg: 12px;
+  --app-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --app-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body {
+  background: var(--app-bg);
+  color: var(--app-text);
+  font-family: 'Segoe UI', 'Microsoft YaHei', system-ui, sans-serif;
+  font-size: 14px;
+}

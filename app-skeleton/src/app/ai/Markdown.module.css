@@ -1,0 +1,69 @@
+/* AI 气泡 Markdown 渲染样式（配合 Markdown.tsx） */
+
+.md {
+  font-size: 13px;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.para {
+  margin: 0 0 6px;
+}
+
+.para:last-child {
+  margin-bottom: 0;
+}
+
+.heading {
+  font-weight: 600;
+  margin: 10px 0 4px;
+  color: var(--app-text);
+}
+
+.heading[data-level='1'] {
+  font-size: 15px;
+}
+
+.heading[data-level='2'] {
+  font-size: 14px;
+}
+
+.heading[data-level='3'],
+.heading[data-level='4'] {
+  font-size: 13px;
+}
+
+.list {
+  margin: 0 0 6px;
+  padding-left: 18px;
+}
+
+.list li {
+  margin: 2px 0;
+}
+
+.code {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  background: var(--app-bg);
+  border: 1px solid var(--app-border);
+  border-radius: 4px;
+  padding: 0 4px;
+}
+
+.pre {
+  margin: 6px 0;
+  padding: 8px 10px;
+  background: var(--app-bg);
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+  overflow-x: auto;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.link {
+  color: var(--app-primary, #3a7bfd);
+  text-decoration: underline;
+}

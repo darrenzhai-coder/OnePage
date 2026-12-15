@@ -1,0 +1,314 @@
+/* B1 快速录入 · 模块样式（CSS Modules + 主题变量，不用裸颜色） */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 760px;
+}
+
+.qcp {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-lg);
+  box-shadow: var(--app-shadow-sm);
+}
+
+.qcpCompact {
+  padding: 12px;
+  border-radius: var(--app-radius-md);
+  box-shadow: none;
+}
+
+.qcpForm {
+  display: flex;
+  gap: 8px;
+}
+
+.qcpInput {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  font-size: 15px;
+  color: var(--app-text);
+  background: var(--app-bg);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
+  outline: none;
+}
+
+.qcpInput:focus {
+  border-color: var(--app-primary);
+  background: var(--app-surface);
+}
+
+.qcpSubmit {
+  flex: 0 0 auto;
+  padding: 10px 14px;
+  font-size: 14px;
+  color: #fff;
+  background: var(--app-primary);
+  border: none;
+  border-radius: var(--app-radius-md);
+  cursor: pointer;
+}
+
+.qcpSubmit:hover:not(:disabled) {
+  background: var(--app-primary-hover);
+}
+
+.qcpSubmit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.qcpChips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.qcpChip {
+  padding: 3px 9px;
+  font-size: 12px;
+  color: var(--app-text-muted);
+  background: var(--app-surface-2);
+  border: 1px solid var(--app-border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.qcpChip:hover {
+  color: var(--app-text);
+  border-color: var(--app-primary);
+}
+
+.qcpHint {
+  font-size: 12px;
+  color: var(--app-text-muted);
+}
+
+.qcpPreview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 22px;
+  font-size: 13px;
+}
+
+.qcpPreviewTitle {
+  font-weight: 600;
+}
+
+.qcpPreviewEmpty {
+  color: var(--app-text-muted);
+  font-size: 12px;
+}
+
+.qcpTag {
+  padding: 1px 7px;
+  font-size: 12px;
+  color: var(--app-text-muted);
+  background: var(--app-surface-2);
+  border-radius: var(--app-radius-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.qcpError {
+  padding: 8px 10px;
+  font-size: 13px;
+  color: var(--app-danger);
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: var(--app-radius-sm);
+}
+
+.qcpFlash {
+  padding: 8px 10px;
+  font-size: 13px;
+  color: var(--app-success);
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: var(--app-radius-sm);
+}
+
+.qcpRecent {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--app-border);
+}
+
+.qcpRecentHead {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--app-text-muted);
+}
+
+.qcpRecentList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.qcpRecentList li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.qcpRecentTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.qcpRecentMeta {
+  flex: 0 0 auto;
+  color: var(--app-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.statusCard {
+  padding: 16px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-lg);
+}
+
+.statusCard h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.statusCard ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--app-text-muted);
+  line-height: 1.9;
+  font-size: 13px;
+}
+
+.statusCard b {
+  color: var(--app-text);
+  font-weight: 600;
+}
+
+/* ---- 热键状态 ---- */
+
+.hotkeyRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.hotkeyKey {
+  padding: 3px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--app-text);
+  background: var(--app-surface-2);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.hotkeyOk {
+  font-size: 12px;
+  color: var(--app-success);
+}
+
+.hotkeyBad {
+  font-size: 12px;
+  color: var(--app-warning);
+}
+
+.hotkeySelect {
+  margin-left: 6px;
+  padding: 3px 6px;
+  font-size: 12px;
+  color: var(--app-text);
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+}
+
+/* ---- 独立小窗 ---- */
+
+.winWrap {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 0 8px 8px;
+  box-sizing: border-box;
+  background: var(--app-bg);
+  /* 弹性抽屉（动效库「Spring Sheet Drawer」）：小窗弹出时轻轻上浮 */
+  animation: sheet-in 450ms cubic-bezier(0.32, 1.25, 0.32, 1);
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 无边框窗口的自制标题栏：可拖拽移动 + 关闭按钮 */
+.winTitlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 28px;
+  margin: 0 -8px 6px;
+  padding: 0 4px 0 10px;
+  user-select: none;
+  cursor: move;
+  flex-shrink: 0;
+}
+
+.winTitle {
+  font-size: 12px;
+  color: var(--app-text-muted, #6b7280);
+  cursor: move;
+}
+
+.winClose {
+  width: 22px;
+  height: 22px;
+  line-height: 20px;
+  border: none;
+  border-radius: var(--app-radius-sm, 4px);
+  background: transparent;
+  color: var(--app-text-muted, #6b7280);
+  font-size: 16px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.winClose:hover {
+  background: #e81123;
+  color: #fff;
+}
+
+.winWrap > *:last-child {
+  flex: 1;
+  min-height: 0;
+}
+

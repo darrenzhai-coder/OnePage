@@ -1,0 +1,128 @@
+/* 全局 UI 规范类：跨页一致性基线
+ * 使用规则：
+ * - 按钮三级：主操作 .ui-btn-primary（每屏至多一个主按钮）；次操作 .ui-btn-ghost；内联/低频 .ui-btn-text
+ * - 页面标题：每个一级页面顶部一个 .ui-page-head（h1.ui-page-title + 可选 .ui-page-sub）
+ * - 卡片：.ui-card（surface + border + radius-lg + 16px 内边距）
+ * - 辅助文字：.ui-aux（12px muted）
+ * - 空态：.ui-empty 系列，或直接用 src/app/components/EmptyState.tsx
+ */
+
+/* ---------- 按钮 ---------- */
+.ui-btn-primary,
+.ui-btn-ghost,
+.ui-btn-text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: var(--app-radius-sm);
+  font-size: var(--app-fs-body);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ui-btn-primary {
+  border: none;
+  background: var(--app-primary);
+  color: #fff;
+}
+
+.ui-btn-primary:hover:not(:disabled) {
+  background: var(--app-primary-hover);
+}
+
+.ui-btn-ghost {
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
+  color: var(--app-text);
+}
+
+.ui-btn-ghost:hover:not(:disabled) {
+  background: var(--app-surface-2);
+}
+
+.ui-btn-text {
+  border: none;
+  background: transparent;
+  color: var(--app-primary);
+  padding: 0 8px;
+}
+
+.ui-btn-text:hover:not(:disabled) {
+  background: var(--app-primary-soft);
+}
+
+.ui-btn-primary:disabled,
+.ui-btn-ghost:disabled,
+.ui-btn-text:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------- 页面标题 ---------- */
+.ui-page-head {
+  margin: 2px 0 16px;
+}
+
+.ui-page-title {
+  margin: 0;
+  font-size: var(--app-fs-page-title);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.ui-page-sub {
+  margin: 4px 0 0;
+  font-size: var(--app-fs-aux);
+  color: var(--app-text-muted);
+}
+
+/* ---------- 卡片 ---------- */
+.ui-card {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-lg);
+  padding: 16px;
+}
+
+.ui-card-title {
+  margin: 0;
+  font-size: var(--app-fs-card-title);
+  font-weight: 600;
+}
+
+/* ---------- 辅助文字 ---------- */
+.ui-aux {
+  font-size: var(--app-fs-aux);
+  color: var(--app-text-muted);
+}
+
+/* ---------- 空态 ---------- */
+.ui-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 56px 24px;
+  text-align: center;
+}
+
+.ui-empty-icon {
+  color: var(--app-text-muted);
+  opacity: 0.55;
+}
+
+.ui-empty-title {
+  font-size: var(--app-fs-card-title);
+  font-weight: 600;
+  color: var(--app-text);
+}
+
+.ui-empty-desc {
+  font-size: var(--app-fs-body);
+  color: var(--app-text-muted);
+  max-width: 360px;
+}

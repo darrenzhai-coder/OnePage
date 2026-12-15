@@ -1,0 +1,9 @@
+﻿# pnpm 9 会把本文件当作 workspace 根：缺 packages 字段时直接拒绝执行任何脚本
+# （报 "packages field missing or empty"）。应用是单包仓库，根目录即包。
+packages:
+  - '.'
+
+# esbuild 需要执行安装脚本；只放行它，其它依赖的构建脚本默认不执行。
+onlyBuiltDependencies:
+  - esbuild
+strictDepBuilds: false

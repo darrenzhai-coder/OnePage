@@ -1,0 +1,1028 @@
+/* 新手引导：全屏覆盖层 + 极光背景 + 玻璃卡片 */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--app-bg);
+  overflow: hidden;
+  animation: overlay-in 320ms var(--app-ease-out) both;
+}
+
+.overlayLeaving {
+  animation: overlay-out 280ms var(--app-ease-standard) both;
+}
+
+@keyframes overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes overlay-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* 极光色块：大面积模糊渐变缓慢漂移（仅 transform，不触发重排） */
+.blob {
+  position: absolute;
+  width: 52vmax;
+  height: 52vmax;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.5;
+  pointer-events: none;
+  /* 三个 blur(90px) 大色块在低端集显上会拖垮合成层：单独提升 + 限制绘制边界 */
+  will-change: transform;
+  contain: paint;
+}
+
+.blobA {
+  top: -18vmax;
+  left: -12vmax;
+  background: color-mix(in srgb, var(--app-primary) 34%, transparent);
+  animation: drift-a 16s ease-in-out infinite alternate;
+}
+
+.blobB {
+  bottom: -20vmax;
+  right: -14vmax;
+  background: color-mix(in srgb, var(--app-primary) 22%, transparent);
+  animation: drift-b 20s ease-in-out infinite alternate;
+}
+
+.blobC {
+  top: 30%;
+  left: 55%;
+  width: 36vmax;
+  height: 36vmax;
+  background: color-mix(in srgb, var(--app-text) 10%, transparent);
+  animation: drift-c 24s ease-in-out infinite alternate;
+}
+
+@keyframes drift-a {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(9vmax, 6vmax) scale(1.12); }
+}
+
+@keyframes drift-b {
+  from { transform: translate(0, 0) scale(1.08); }
+  to { transform: translate(-8vmax, -7vmax) scale(0.94); }
+}
+
+@keyframes drift-c {
+  from { transform: translate(0, 0); }
+  to { transform: translate(-10vmax, 8vmax); }
+}
+
+/* 玻璃卡片 */
+.card {
+  position: relative;
+  width: min(620px, calc(100vw - 64px));
+  min-height: 460px;
+  display: flex;
+  flex-direction: column;
+  padding: 40px 48px 28px;
+  background: color-mix(in srgb, var(--app-surface) 82%, transparent);
+  backdrop-filter: blur(24px) saturate(1.3);
+  -webkit-backdrop-filter: blur(24px) saturate(1.3);
+  border: 1px solid color-mix(in srgb, var(--app-border) 70%, transparent);
+  border-radius: calc(var(--app-radius-lg) + 8px);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.14);
+  animation: card-in var(--app-motion-slow) cubic-bezier(0.22, 1.2, 0.36, 1) both;
+  animation-delay: 120ms;
+  /* 封面 620px ↔ 其余步 760px：宽度/高度用过渡代替瞬跳 */
+  transition: width var(--app-motion-base) var(--app-ease-standard),
+    min-height var(--app-motion-base) var(--app-ease-standard);
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.96);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+.skip {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  border: none;
+  background: none;
+  color: var(--app-text-muted);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: var(--app-radius-md);
+  transition: color var(--app-motion-fast), background var(--app-motion-fast);
+}
+
+.skip:hover {
+  color: var(--app-text);
+  background: var(--app-primary-soft);
+}
+
+/* 分步内容：方向性滑入（右进 = 下一步，左进 = 上一步） */
+.stepBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  justify-content: center;
+}
+
+.enterRight {
+  animation: step-in-r var(--app-motion-slow) var(--app-ease-out) both;
+}
+
+.enterLeft {
+  animation: step-in-l var(--app-motion-slow) var(--app-ease-out) both;
+}
+
+@keyframes step-in-r {
+  from { opacity: 0; transform: translateX(48px) scale(0.99); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes step-in-l {
+  from { opacity: 0; transform: translateX(-48px) scale(0.99); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+/* 视觉区：96–128px 弹性高度，课程列表超过 4 行时由 [data-compact] 压到 64px */
+.visual {
+  min-height: 96px;
+  max-height: 128px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--app-primary);
+  margin-bottom: 18px;
+  /* 图标先出现：比文字早 80–260ms，形成「图标 → 标题 → 说明」的次序 */
+  animation: icon-in var(--app-motion-slow) var(--app-ease-out) both;
+}
+
+@keyframes icon-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.9); filter: blur(2px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+.kicker {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--app-primary);
+  animation: line-in 420ms var(--app-ease-out) 80ms both;
+}
+
+.title {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.3;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.title span {
+  display: block;
+  animation: line-in 460ms var(--app-ease-out) 130ms both;
+}
+
+.title span:nth-child(2) {
+  animation-delay: 190ms;
+}
+
+.desc {
+  margin: 14px 0 0;
+  max-width: 440px;
+  font-size: 14px;
+  line-height: 1.9;
+  color: var(--app-text-muted);
+  animation: line-in 500ms var(--app-ease-out) 200ms both;
+}
+
+/* 逐行模糊淡入（标题/描述共用） */
+@keyframes line-in {
+  from { opacity: 0; transform: translateY(14px); filter: blur(5px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+/* ---- 每步专属小动效 ---- */
+
+.logoImg {
+  width: 96px;
+  height: 96px;
+  animation: logo-pop 640ms cubic-bezier(0.34, 1.56, 0.64, 1) both, logo-float 3.6s ease-in-out 0.7s infinite;
+}
+
+@keyframes logo-pop {
+  from { transform: scale(0) rotate(-12deg); }
+  to { transform: scale(1) rotate(0); }
+}
+
+@keyframes logo-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+/* 甘特条演示 */
+.ganttDemo {
+  position: relative;
+  width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ganttBar {
+  display: block;
+  height: 16px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--app-primary), color-mix(in srgb, var(--app-primary) 55%, transparent));
+  transform-origin: left center;
+  animation: bar-grow 620ms var(--app-ease-out) both;
+}
+
+/* ganttBar 的条数 / 偏移 / 宽度由 StepVisual 按勾选任务的真实日期计算后行内给出，
+   不再使用 nth-child 写死的演示布局。 */
+
+@keyframes bar-grow {
+  from { transform: scaleX(0); opacity: 0; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+
+.ganttToday {
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  left: 58%;
+  width: 2px;
+  background: var(--app-danger);
+  border-radius: 1px;
+  animation: today-in 400ms var(--app-ease-out) 0.7s both;
+}
+
+@keyframes today-in {
+  from { transform: scaleY(0); opacity: 0; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+
+/* 键帽视觉（keys / keycap）与 AI 星火视觉（sparkWrap / sparkIcon / sparkDot）
+   已随旧版 5 张介绍幻灯片移除（B1-V）：新 4 步流程没有快捷键页与 AI 页，
+   对应 key-pop / spark-pulse / dot-orbit 三个 keyframes 一并删除。 */
+
+/* 扫描框 */
+.scanFrame {
+  position: relative;
+  width: 128px;
+  height: 128px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--app-primary);
+}
+
+.corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 2.5px solid var(--app-primary);
+  animation: corner-in 420ms var(--app-ease-out) both;
+}
+
+.cTl { top: 0; left: 0; border-right: none; border-bottom: none; border-top-left-radius: 6px; }
+.cTr { top: 0; right: 0; border-left: none; border-bottom: none; border-top-right-radius: 6px; animation-delay: 0.08s; }
+.cBl { bottom: 0; left: 0; border-right: none; border-top: none; border-bottom-left-radius: 6px; animation-delay: 0.16s; }
+.cBr { bottom: 0; right: 0; border-left: none; border-top: none; border-bottom-right-radius: 6px; animation-delay: 0.24s; }
+
+@keyframes corner-in {
+  from { transform: scale(0.4); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.scanLine {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, transparent, var(--app-primary), transparent);
+  animation: scan-sweep 2.2s ease-in-out 0.5s infinite;
+}
+
+@keyframes scan-sweep {
+  0%, 100% { top: 10px; opacity: 0; }
+  12% { opacity: 1; }
+  50% { top: calc(100% - 12px); opacity: 1; }
+  62% { opacity: 0; }
+}
+
+/* ---- 底部操作区 ---- */
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 28px;
+}
+
+.ghostBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: none;
+  color: var(--app-text-muted);
+  font-size: 13px;
+  padding: 8px 12px;
+  border-radius: var(--app-radius-md);
+  cursor: pointer;
+  transition: color var(--app-motion-fast), background var(--app-motion-fast), opacity var(--app-motion-fast);
+}
+
+.ghostBtn:hover:not(:disabled) {
+  color: var(--app-text);
+  background: var(--app-primary-soft);
+}
+
+.ghostBtn:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dots {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: none;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--app-text-muted) 38%, transparent);
+  cursor: pointer;
+  transition: width 240ms var(--app-ease-out), background 240ms;
+}
+
+.dotActive {
+  width: 22px;
+  background: var(--app-primary);
+}
+
+.primaryBtn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: var(--app-primary);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 18px;
+  border-radius: var(--app-radius-md);
+  cursor: pointer;
+  transition: transform 120ms var(--app-ease-standard), background var(--app-motion-fast), box-shadow var(--app-motion-base);
+}
+
+.primaryBtn:hover {
+  background: var(--app-primary-hover);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--app-primary) 40%, transparent);
+  transform: translateY(-1px);
+}
+
+.primaryBtn:active {
+  transform: translateY(0);
+}
+
+/* 主按钮扫光 */
+.primaryBtn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 40%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: skewX(-20deg);
+  animation: btn-shine 2.8s ease-in-out infinite;
+}
+
+@keyframes btn-shine {
+  0%, 55% { left: -60%; }
+  85%, 100% { left: 130%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .card,
+  .enterRight,
+  .enterLeft,
+  .visual,
+  .kicker,
+  .title span,
+  .h2,
+  .desc,
+  .hintLine,
+  .logoImg,
+  .ganttBar,
+  .ganttToday,
+  .weekTick,
+  .weekToday,
+  .timetableHead span,
+  .timetableCell,
+  .cellLit,
+  .barPreview,
+  .corner,
+  .scanLine,
+  .aiPill,
+  .aiSpark,
+  .aiArrow,
+  .aiDraft,
+  .aiDraftOk,
+  .aiPoints,
+  .primaryBtn::after,
+  .blobA,
+  .blobB,
+  .blobC {
+    animation: none !important;
+  }
+}
+
+/* ============ B1 首启向导（5 步造数据）新增样式 ============ */
+/* 复用既有设计令牌，不引入新的颜色常量。 */
+
+.wideCard {
+  width: min(760px, calc(100vw - 64px));
+  min-height: 520px;
+}
+
+.stepMeta {
+  font-size: 12px;
+  color: var(--app-text-muted);
+  margin-bottom: 6px;
+}
+
+.resumeTag {
+  margin-left: 6px;
+  color: var(--app-primary);
+}
+
+.h2 {
+  margin: 6px 0 0;
+  font-size: 22px;
+  line-height: 1.4;
+  font-weight: 700;
+  animation: line-in 380ms var(--app-ease-out) 120ms both;
+}
+
+.hintLine {
+  margin: 14px 0 0;
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: var(--app-text-muted);
+  animation: line-in 440ms var(--app-ease-out) 260ms both;
+}
+
+.fieldRow {
+  display: flex;
+  gap: 12px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 200px;
+}
+
+.fieldLabel {
+  font-size: 12px;
+  color: var(--app-text-muted);
+}
+
+.input {
+  appearance: none;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
+  color: var(--app-text);
+  font-size: 13.5px;
+  padding: 9px 11px;
+  border-radius: var(--app-radius-md);
+  outline: none;
+  min-width: 0;
+}
+
+.input:focus {
+  border-color: var(--app-primary);
+  box-shadow: 0 0 0 3px var(--app-primary-soft);
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  padding: 14px 14px 16px;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
+  color: var(--app-text);
+  border-radius: var(--app-radius-md);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.choice strong {
+  font-size: 14px;
+}
+
+.choice span {
+  font-size: 12px;
+  color: var(--app-text-muted);
+  line-height: 1.6;
+}
+
+.choice:hover,
+.choiceOn {
+  border-color: var(--app-primary);
+  box-shadow: 0 0 0 3px var(--app-primary-soft);
+}
+
+.manualRow {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  align-items: center;
+}
+
+.manualRow .input {
+  flex: 1 1 auto;
+}
+
+.warn {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--app-text);
+  background: var(--app-primary-soft);
+  padding: 10px 12px;
+  border-radius: var(--app-radius-md);
+  border-left: 3px solid var(--app-primary);
+}
+
+.list {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 210px;
+  overflow: auto;
+}
+
+.listRow,
+.templateRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--app-radius-md);
+  background: color-mix(in srgb, var(--app-surface-2) 70%, transparent);
+  font-size: 13px;
+}
+
+.listName {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.listMeta {
+  font-size: 12px;
+  color: var(--app-text-muted);
+  white-space: nowrap;
+}
+
+.removeBtn {
+  border: none;
+  background: none;
+  color: var(--app-text-muted);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: var(--app-radius-md);
+}
+
+.removeBtn:hover {
+  color: var(--app-text);
+  background: var(--app-primary-soft);
+}
+
+.checkLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.confirmBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 210;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, #000 32%, transparent);
+}
+
+.confirmCard {
+  width: min(420px, calc(100vw - 48px));
+  padding: 26px 26px 18px;
+  border-radius: var(--app-radius-lg, 16px);
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  box-shadow: 0 24px 60px color-mix(in srgb, #000 24%, transparent);
+}
+
+.confirmActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .overlayLeaving {
+    animation: none;
+  }
+}
+
+/* ============ B1-V 视觉回填：周条 / 课表网格 / 甘特预览 ============ */
+
+/* ---- Step 1 学期：一段连续时间 ---- */
+.weekTrack {
+  position: relative;
+  width: 300px;
+}
+
+.weekLabels {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 11px;
+  color: var(--app-text-muted);
+}
+
+.weekScale {
+  display: flex;
+  height: 18px;
+}
+
+.weekTick {
+  flex: 1 1 0;
+  border-left: 1px solid color-mix(in srgb, var(--app-text-muted) 45%, transparent);
+  transform-origin: bottom center;
+  /* 逐条画出来：延迟由 TSX 按序号 × 18ms 行内给出 */
+  animation: week-tick-in 300ms var(--app-ease-out) both;
+}
+
+@keyframes week-tick-in {
+  from { opacity: 0; transform: scaleY(0.15); }
+  to { opacity: 1; transform: none; }
+}
+
+.weekTick:last-child {
+  border-right: 1px solid color-mix(in srgb, var(--app-text-muted) 45%, transparent);
+}
+
+/* 红点位置由 TSX 按「今天在学期中的比例」行内给出；刻度画完再落下 */
+.weekToday {
+  position: absolute;
+  top: 42px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: var(--app-danger);
+  animation: today-in var(--app-motion-base) var(--app-ease-out) 340ms both;
+}
+
+.weekToday::after {
+  content: '今天';
+  position: absolute;
+  top: 13px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  line-height: 1;
+  color: var(--app-danger);
+  white-space: nowrap;
+}
+
+/* ---- Step 2 课表：一张格子（7×5，已加课程逐格点亮）---- */
+.timetableWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.timetableHead {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  width: 240px;
+  font-size: 10px;
+  text-align: center;
+  color: var(--app-text-muted);
+}
+
+/* 星期表头从左到右逐字出现（0–180ms），早于格子铺开 */
+.timetableHead span {
+  animation: head-char-in 260ms var(--app-ease-out) both;
+}
+
+.timetableHead span:nth-child(2) { animation-delay: 30ms; }
+.timetableHead span:nth-child(3) { animation-delay: 60ms; }
+.timetableHead span:nth-child(4) { animation-delay: 90ms; }
+.timetableHead span:nth-child(5) { animation-delay: 120ms; }
+.timetableHead span:nth-child(6) { animation-delay: 150ms; }
+.timetableHead span:nth-child(7) { animation-delay: 180ms; }
+
+@keyframes head-char-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.timetableGrid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-auto-rows: 14px;
+  gap: 4px;
+  width: 240px;
+}
+
+.timetableCell {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--app-primary) 14%, transparent);
+  /* 未点亮的格子也要「铺」出来：延迟由 TSX 按格子序号 × 8ms 行内给出 */
+  animation: grid-cell-in 260ms var(--app-ease-out) both;
+}
+
+/* 有课的行：网格铺完后逐个点亮（视觉上从底色跳到实色） */
+.cellLit {
+  animation: cell-in var(--app-motion-base) var(--app-ease-out) both;
+}
+
+@keyframes grid-cell-in {
+  from { opacity: 0; transform: scale(0.86); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes cell-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+    background: transparent;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    background: var(--app-primary);
+  }
+}
+
+/* 扫描框复用 scanFrame/corner/scanLine，叠在网格右下角缩到 56×56 */
+.timetableGrid .scanFrame {
+  position: absolute;
+  right: -18px;
+  bottom: -20px;
+  width: 56px;
+  height: 56px;
+  background: var(--app-surface);
+  border-radius: 8px;
+  box-shadow: var(--app-shadow-sm);
+}
+
+.timetableGrid .corner {
+  width: 12px;
+  height: 12px;
+  border-width: 2px;
+}
+
+/* ---- Step 3 任务：图上的条（勾几条画几条）---- */
+.barPreview {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: bar-row-in var(--app-motion-base) var(--app-ease-out) both;
+}
+
+@keyframes bar-row-in {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.barLabel {
+  flex: 0 0 64px;
+  width: 64px;
+  overflow: hidden;
+  font-size: 10px;
+  line-height: 1.2;
+  color: var(--app-text-muted);
+  text-align: right;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.barTrack {
+  position: relative;
+  flex: 1 1 auto;
+  height: 16px;
+  border-radius: 8px;
+  /* 淡底让「短任务条」也能看出时间轴范围，否则两条短任务只是两个点 */
+  background: color-mix(in srgb, var(--app-border) 42%, transparent);
+}
+
+/* ---- 课程列表 >4 行：卡片进入紧凑态，视觉区压到 64px 不挤表单 ---- */
+.card[data-compact] .visual {
+  height: 64px;
+  min-height: 0;
+  max-height: none;
+  margin-bottom: 10px;
+}
+
+.card[data-compact] .timetableGrid {
+  grid-auto-rows: 10px;
+  gap: 3px;
+  width: 190px;
+}
+
+.card[data-compact] .timetableHead {
+  width: 190px;
+}
+
+/* 紧凑态扫描框收进网格内部，避免 56px 框侵入下方标题 */
+.card[data-compact] .timetableGrid .scanFrame {
+  right: -10px;
+  bottom: 2px;
+}
+
+/* ============ Step 5：AI 说明页 ============ */
+
+/* 一句话 → 草稿卡：三件依次出现（原句 0ms / 箭头 220ms / 草稿 360ms / 确认 520ms） */
+.aiDemo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+}
+
+.aiPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 99px;
+  background: var(--app-surface);
+  border: 1px solid color-mix(in srgb, var(--app-border) 70%, transparent);
+  box-shadow: var(--app-shadow-sm);
+  animation: ai-pill-in 420ms var(--app-ease-out) both;
+}
+
+@keyframes ai-pill-in {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.aiSpark {
+  color: var(--app-primary);
+  animation: ai-spark-pulse 2.4s ease-in-out 0.6s infinite;
+}
+
+@keyframes ai-spark-pulse {
+  0%, 100% { opacity: 0.75; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.18); }
+}
+
+.aiPillText {
+  color: var(--app-text);
+  white-space: nowrap;
+}
+
+.aiArrow {
+  display: inline-flex;
+  color: var(--app-text-muted);
+  animation: ai-arrow-in 300ms var(--app-ease-out) 220ms both;
+}
+
+@keyframes ai-arrow-in {
+  from { opacity: 0; transform: translateX(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.aiDraft {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--app-primary-soft);
+  border: 1px solid color-mix(in srgb, var(--app-primary) 26%, transparent);
+  animation: ai-draft-in 380ms cubic-bezier(0.34, 1.4, 0.64, 1) 360ms both;
+}
+
+@keyframes ai-draft-in {
+  from { opacity: 0; transform: scale(0.86); }
+  to { opacity: 1; transform: none; }
+}
+
+.aiDraftTitle {
+  font-weight: 700;
+  color: var(--app-text);
+}
+
+.aiDraftMeta {
+  font-size: 10px;
+  color: var(--app-text-muted);
+}
+
+.aiDraftOk {
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--app-primary) 12%, transparent);
+  color: var(--app-primary);
+  font-weight: 600;
+  white-space: nowrap;
+  animation: line-in 320ms var(--app-ease-out) 520ms both;
+}
+
+.aiPoints {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 460px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--app-text-muted);
+  text-align: left;
+  animation: line-in 460ms var(--app-ease-out) 300ms both;
+}
+
+.aiPoints li {
+  position: relative;
+  padding-left: 14px;
+}
+
+.aiPoints li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--app-primary);
+}
+

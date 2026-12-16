@@ -120,12 +120,12 @@ export default function ExamEditor({
             onChange={(e) => setDraft({ ...draft, location: e.target.value })}
           />
         </label>
-        <button type="button" className={styles.primaryBtn} onClick={submit}>
+        <button type="button" className="ui-btn-primary" onClick={submit}>
           添加考试
         </button>
         <button
           type="button"
-          className={styles.secondaryBtn}
+          className="ui-btn-ghost"
           onClick={onGenerate}
           disabled={generating || sorted.length === 0}
         >

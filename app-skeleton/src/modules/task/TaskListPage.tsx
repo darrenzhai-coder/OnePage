@@ -380,7 +380,23 @@ export default function TaskListPage(): JSX.Element {
                         <input type="checkbox" checked={selected.has(t.id)} onChange={() => toggleSelect(t.id)} />
                       </td>
                       <td style={{ padding: '6px' }}>
-                        <span style={{ textDecoration: t.status === 'done' ? 'line-through' : 'none' }}>{t.title}</span>
+                        {/* P1：标题用语义化 button，键盘 Tab+Enter 可打开详情（原仅行 onClick 鼠标可达） */}
+                        <button
+                          type="button"
+                          onClick={() => setDrawerId(t.id)}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            padding: 0,
+                            font: 'inherit',
+                            color: 'inherit',
+                            cursor: 'pointer',
+                            textAlign: 'left',
+                            textDecoration: t.status === 'done' ? 'line-through' : 'none',
+                          }}
+                        >
+                          {t.title}
+                        </button>
                         {t.form === 'time-block' && <Badge>时间块</Badge>}
                         {t.subtasks.length > 0 && (
                           <Badge>

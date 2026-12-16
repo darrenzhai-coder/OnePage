@@ -202,40 +202,7 @@ export default function TaskForm(props: TaskFormProps): JSX.Element {
           </Field>
         </Row>
 
-        {/* F16.3：方向 / 投资属性 / 投入权重 */}
-        <Row>
-          <Field label="方向标签" hint="默认继承任务类型，可覆盖">
-            <select
-              value={value.direction ?? ''}
-              onChange={(e) => set('direction', (e.target.value || undefined) as Direction | undefined)}
-              style={inputStyle}
-            >
-              <option value="">继承类型 / 未标注</option>
-              {(Object.keys(DIRECTION_LABEL) as Direction[]).map((d) => (
-                <option key={d} value={d}>
-                  {DIRECTION_LABEL[d]}
-                </option>
-              ))}
-            </select>
-          </Field>
-
-          <Field label="投资属性" hint="投资/消耗/探索，用于回顾与权重">
-            <select
-              value={value.investment ?? ''}
-              onChange={(e) =>
-                set('investment', (e.target.value || undefined) as InvestmentAttr | undefined)
-              }
-              style={inputStyle}
-            >
-              <option value="">继承类型 / 未标注</option>
-              {(Object.keys(INVESTMENT_LABEL) as InvestmentAttr[]).map((v) => (
-                <option key={v} value={v}>
-                  {INVESTMENT_LABEL[v]}
-                </option>
-              ))}
-            </select>
-          </Field>
-        </Row>
+        {/* P2：方向/投资属性移入下方「更多选项」折叠区 */}
 
         <Row>
           <Field
@@ -306,17 +273,6 @@ export default function TaskForm(props: TaskFormProps): JSX.Element {
             </select>
           </Field>
 
-          <Field label="投入权重" hint="0.5–2.0，默认 1" issue={issueOf('weight')}>
-            <input
-              type="number"
-              min={0.5}
-              max={2}
-              step={0.1}
-              value={value.weight}
-              onChange={(e) => set('weight', e.target.value === '' ? 1 : Number(e.target.value))}
-              style={inputStyle}
-            />
-          </Field>
         </Row>
 
         {value.form === 'long-term' && (
@@ -346,10 +302,6 @@ export default function TaskForm(props: TaskFormProps): JSX.Element {
           </Row>
         )}
 
-        <Field label="标签（逗号分隔）">
-          <input value={tagText} onChange={(e) => setTagText(e.target.value)} style={inputStyle} />
-        </Field>
-
         <Field label="备注">
           <textarea
             value={value.notes ?? ''}
@@ -358,6 +310,67 @@ export default function TaskForm(props: TaskFormProps): JSX.Element {
             style={{ ...inputStyle, resize: 'vertical' }}
           />
         </Field>
+
+        {/* P2：高级选项默认折叠——新建只需标题/类型/时间即可保存；
+            编辑已有任务时默认展开，便于查看与修改高级值 */}
+        <details open={Boolean(task)} style={{ margin: '4px 0 2px', fontSize: 13 }}>
+          <summary style={{ cursor: 'pointer', color: 'var(--app-text-muted)' }}>
+            更多选项（方向 / 权重 / 标签）
+          </summary>
+          <div style={{ marginTop: 10 }}>
+            <Row>
+              <Field label="方向标签" hint="默认继承任务类型，可覆盖">
+                <select
+                  value={value.direction ?? ''}
+                  onChange={(e) => set('direction', (e.target.value || undefined) as Direction | undefined)}
+                  style={inputStyle}
+                >
+                  <option value="">继承类型 / 未标注</option>
+                  {(Object.keys(DIRECTION_LABEL) as Direction[]).map((d) => (
+                    <option key={d} value={d}>
+                      {DIRECTION_LABEL[d]}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+
+              <Field label="投资属性" hint="投资/消耗/探索，用于回顾与权重">
+                <select
+                  value={value.investment ?? ''}
+                  onChange={(e) =>
+                    set('investment', (e.target.value || undefined) as InvestmentAttr | undefined)
+                  }
+                  style={inputStyle}
+                >
+                  <option value="">继承类型 / 未标注</option>
+                  {(Object.keys(INVESTMENT_LABEL) as InvestmentAttr[]).map((v) => (
+                    <option key={v} value={v}>
+                      {INVESTMENT_LABEL[v]}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </Row>
+
+            <Row>
+              <Field label="投入权重" hint="0.5–2.0，默认 1" issue={issueOf('weight')}>
+                <input
+                  type="number"
+                  min={0.5}
+                  max={2}
+                  step={0.1}
+                  value={value.weight}
+                  onChange={(e) => set('weight', e.target.value === '' ? 1 : Number(e.target.value))}
+                  style={inputStyle}
+                />
+              </Field>
+            </Row>
+
+            <Field label="标签（逗号分隔）">
+              <input value={tagText} onChange={(e) => setTagText(e.target.value)} style={inputStyle} />
+            </Field>
+          </div>
+        </details>
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 12 }}>
           <button type="button" onClick={onCancel} style={btnStyle} disabled={saving}>

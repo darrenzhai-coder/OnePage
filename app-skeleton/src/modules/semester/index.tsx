@@ -1,5 +1,8 @@
+import { lazy } from 'react';
 import type { ModuleDefinition } from '@contracts/types';
-import SemesterPage from './SemesterPage';
+
+// P2：页面懒加载，入口仅留元数据
+const SemesterPage = lazy(() => import('./SemesterPage'));
 
 // 模块入口：id 必须与契约里的模块 id 一致，目录名与 id 同名。
 const moduleDef: ModuleDefinition = {

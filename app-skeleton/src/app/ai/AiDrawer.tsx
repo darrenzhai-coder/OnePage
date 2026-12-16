@@ -42,6 +42,8 @@ export default function AiDrawer({ open, onClose, request }: Props) {
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  // P1：配置是否已加载完成——autoSend 必须等它就绪，否则首开会误判「无 Key」
+  const [configReady, setConfigReady] = useState(false);
   const [saveIdx, setSaveIdx] = useState<number | null>(null);
   const [saveTitle, setSaveTitle] = useState('');
   const [saveDue, setSaveDue] = useState('');
@@ -51,7 +53,11 @@ export default function AiDrawer({ open, onClose, request }: Props) {
 
   useEffect(() => {
     if (!open) return;
-    void loadAiConfig().then(setConfig);
+    setConfigReady(false);
+    void loadAiConfig().then((c) => {
+      setConfig(c);
+      setConfigReady(true);
+    });
     void loadContextFlags().then(setFlags);
     inputRef.current?.focus();
   }, [open]);
@@ -72,6 +78,10 @@ export default function AiDrawer({ open, onClose, request }: Props) {
     async (text: string, extraContext?: string) => {
       const content = text.trim();
       if (!content || busy) return;
+      if (!configReady) {
+        setError('正在读取 AI 配置，请稍后重试。');
+        return;
+      }
       if (!config?.hasKey) {
         setError('未配置 API Key，AI 功能暂不可用。请到「设置 → AI」填写后重试。');
         return;
@@ -116,11 +126,14 @@ export default function AiDrawer({ open, onClose, request }: Props) {
   // 就地 AI 按钮 / 命令面板带来的请求
   useEffect(() => {
     if (!open || request.seq === lastSeq.current) return;
-    lastSeq.current = request.seq;
     if (!request.prompt) return;
+    // P1：autoSend 等配置就绪后再消费 seq；未就绪时直接返回，本 effect 会随
+    // configReady/send 变化重跑，不会丢失这次自动发送
+    if (request.autoSend && !configReady) return;
+    lastSeq.current = request.seq;
     setInput(request.prompt);
     if (request.autoSend) void send(request.prompt, request.context);
-  }, [open, request, send]);
+  }, [open, request, send, configReady]);
 
   const toggleFlag = async (name: keyof AiContextFlags) => {
     const next = { ...flags, [name]: !flags[name] };
@@ -195,6 +208,9 @@ export default function AiDrawer({ open, onClose, request }: Props) {
             type="button"
             className={styles.link}
             onClick={() => {
+              // P1：直达设置的 AI 分区（设置页懒加载，挂载时消费 sessionStorage 目标分区；
+              // 键名与 SettingsPage.tsx 中的 PENDING 常量保持一致）
+              sessionStorage.setItem('onepage.settings.pendingSection', 'ai');
               window.dispatchEvent(new CustomEvent('onepage:open-page', { detail: 'settings' }));
               onClose();
             }}

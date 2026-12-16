@@ -1,6 +1,7 @@
 // 统计页的可复用展示块（卡片 / 逾期表 / 数据质量 / 本地计数 / 空状态）。
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
+
 import { forwardVerticalWheel } from '../lib/vertical-wheel';
 import styles from '../stats.module.css';
 import { formatDate, formatMinutes, formatPercent, INSUFFICIENT_TEXT } from '../lib/format';
@@ -114,11 +115,14 @@ export function MetricCard({
   );
 }
 
+// 精修 D3：沿用全局 ui-empty 视觉规范（仅用 CSS 类、不 import 组件，
+// 守住 stats 模块边界契约 tests/hygiene/stats-boundaries.test.ts）；
+// 面板内空态用紧凑 padding（28px），区别于整页空态的 56px。
 export function EmptyState({ title, hint }: { title: string; hint?: string }) {
   return (
-    <div className={styles.empty} role="status">
-      <div className={styles.emptyTitle}>{title}</div>
-      {hint ? <div className={styles.emptyHint}>{hint}</div> : null}
+    <div className="ui-empty" role="status" style={{ padding: '28px 16px' }}>
+      <div className="ui-empty-title">{title}</div>
+      {hint ? <div className="ui-empty-desc">{hint}</div> : null}
     </div>
   );
 }
@@ -304,21 +308,39 @@ export interface DurationCaptionProps {
   missingTaskCount: number;
 }
 
-/** 时长口径脚注：估算与「不计入占比」必须显式说明，避免用户误读数字。 */
+/** 时长口径：默认一行简短结论；完整口径（估算 / 不计入占比）收进 ⓘ 悬浮说明。 */
 export function DurationCaption({
   measuredMinutes,
   estimatedMinutes,
   estimatedTaskCount,
   missingTaskCount,
 }: DurationCaptionProps) {
-  const parts: string[] = [`已填写计划时长合计 ${formatMinutes(measuredMinutes)}（× 投入权重）`];
+  const summary = `已填写计划时长合计 ${formatMinutes(measuredMinutes)}（× 投入权重）`;
+  const details: string[] = [];
   if (estimatedTaskCount > 0) {
-    parts.push(
+    details.push(
       `另有 ${estimatedTaskCount} 个任务按同类型中位数估算 ${formatMinutes(estimatedMinutes)}，仅展示、不计入占比`,
     );
   }
   if (missingTaskCount > 0) {
-    parts.push(`${missingTaskCount} 个任务缺少可用中位数，未参与统计`);
+    details.push(`${missingTaskCount} 个任务缺少可用中位数，未参与统计`);
   }
-  return <p className={styles.footnote}>{parts.join('；')}。</p>;
+  const detailText = details.join('；');
+  return (
+    <p className={styles.footnote}>
+      {summary}
+      {details.length > 0 && '；含估算值'}
+      {details.length > 0 && (
+        // P3：完整口径按需悬浮，不常驻整段说明；aria-label 保证读屏可达
+        <span
+          title={detailText}
+          aria-label={`统计口径说明：${detailText}`}
+          style={{ cursor: 'help', marginLeft: 4, color: 'var(--app-text-muted)' }}
+        >
+          ⓘ
+        </span>
+      )}
+      。
+    </p>
+  );
 }

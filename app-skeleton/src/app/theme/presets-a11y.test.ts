@@ -33,6 +33,27 @@ export function contrastRatio(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+/** srgb 空间加权混合（与 CSS color-mix(in srgb, a p%, b) 一致） */
+export function mixInSrgb(a: string, b: string, p: number): string {
+  const ca = hexToRgb(a);
+  const cb = hexToRgb(b);
+  const toHex = (n: number): string => Math.round(n).toString(16).padStart(2, '0');
+  const ch = ca.map((v, i) => toHex(v * p + cb[i] * (1 - p)));
+  return `#${ch.join('')}`;
+}
+
+/** 颜色（hex 或 rgba()）合成到指定底色上，返回 hex */
+export function resolveOnSurface(raw: string, surface: string): string {
+  const m = /^rgba?\(([^)]+)\)$/.exec(raw.trim());
+  if (!m) return raw;
+  const parts = m[1].split(',').map((s) => parseFloat(s.trim()));
+  const alpha = parts.length > 3 ? parts[3] : 1;
+  const [sr, sg, sb] = hexToRgb(surface);
+  const toHex = (n: number): string => Math.round(n).toString(16).padStart(2, '0');
+  const mix = (c: number, s: number): string => toHex(c * alpha + s * (1 - alpha));
+  return `#${mix(parts[0], sr)}${mix(parts[1], sg)}${mix(parts[2], sb)}`;
+}
+
 function rgbToXyz([r, g, b]: [number, number, number]): [number, number, number] {
   const rl = srgbToLinear(r);
   const gl = srgbToLinear(g);
@@ -92,6 +113,31 @@ describe('主题色板可访问性（规格书行 947）', () => {
           d,
           `${URGENCY_SEQ[i]}(${a}) vs ${URGENCY_SEQ[i + 1]}(${b}) ΔE=${d.toFixed(1)}`,
         ).toBeGreaterThanOrEqual(20);
+      }
+    });
+
+    // P1：主按钮与状态提示对比度（对应 ui.css 与各 module.css 的令牌/公式）
+    it(`${preset.name}（${preset.id}）：主按钮 on-primary/primary ≥ 4.5`, () => {
+      const primary = preset.vars['--app-primary'];
+      const onPrimary = preset.vars['--app-on-primary'] ?? '#ffffff';
+      expect(contrastRatio(onPrimary, primary)).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it(`${preset.name}（${preset.id}）：文字主色/卡片 ≥ 4.5`, () => {
+      const textColor = preset.vars['--app-primary-text'] ?? preset.vars['--app-primary'];
+      expect(contrastRatio(textColor, preset.vars['--app-surface'])).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it(`${preset.name}（${preset.id}）：状态提示文字/软底 ≥ 4.5`, () => {
+      const surface = preset.vars['--app-surface'];
+      for (const key of ['danger', 'warning', 'success'] as const) {
+        const fgBase = preset.vars[`--app-${key}`];
+        const soft = preset.vars[`--app-${key}-soft`];
+        expect(soft, `--app-${key}-soft 未定义`).toBeTruthy();
+        // 与 module.css 一致：文字 = 状态色 72% + 正文色 28%
+        const fg = mixInSrgb(fgBase, preset.vars['--app-text'], 0.72);
+        const bg = resolveOnSurface(soft, surface);
+        expect(contrastRatio(fg, bg), `${key}: ${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
       }
     });
   }

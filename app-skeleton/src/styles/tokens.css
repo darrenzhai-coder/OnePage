@@ -9,6 +9,11 @@
   --app-primary: #0071e3;
   --app-primary-hover: #0077ed;
   --app-primary-soft: rgba(0, 113, 227, 0.1);
+  /* P1/P4：主色文字色与状态软底默认值（与「柔光」预设一致，各主题预设覆盖） */
+  --app-on-primary: #ffffff;
+  --app-danger-soft: #fdecea;
+  --app-warning-soft: #fdf3e1;
+  --app-success-soft: #e9f6ee;
   --app-danger: #e5342b;
   --app-warning: #b25000;
   --app-success: #1d7a37;
@@ -35,6 +40,24 @@
   --app-fs-card-title: 15px;
   --app-fs-body: 13px;
   --app-fs-aux: 12px;
+
+  /* P4：控件高度令牌（按钮/输入框统一 32px；首启向导等大按钮用 40px） */
+  --app-control-height: 32px;
+  --app-control-height-lg: 40px;
+
+  /* 精修 D1：间距阶梯（4 的倍数），组件内边距/卡片间距/分区节奏统一取用 */
+  --app-space-1: 4px;
+  --app-space-2: 8px;
+  --app-space-3: 12px;
+  --app-space-4: 16px;
+  --app-space-5: 20px;
+  --app-space-6: 24px;
+  --app-space-7: 32px;
+
+  /* 精修 D1：字重阶梯——标题 600 / 强调 500 / 正文 400 */
+  --app-fw-regular: 400;
+  --app-fw-medium: 500;
+  --app-fw-semibold: 600;
 
   --app-font: -apple-system, 'SF Pro Text', 'Segoe UI Variable Display', 'Segoe UI',
     'Microsoft YaHei', system-ui, sans-serif;

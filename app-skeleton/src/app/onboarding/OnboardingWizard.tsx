@@ -28,6 +28,7 @@ import {
   persistActiveSemester,
   persistCourse,
   persistSemester,
+  getLastLiveDbError,
 } from '@/modules/semester/live-semester-store';
 import {
   DEMO_TASK_IDS_KEY,
@@ -383,7 +384,14 @@ export default function OnboardingWizard({
       notifyTaskChanged();
       leave({ taskIds: result.taskIds, semesterId: result.semesterId });
     } catch (e) {
-      toast(`初始化失败：${e instanceof Error ? e.message : String(e)}`, 'error');
+      // 数据层未就绪时附上真实原因（DB_LOAD_FAILED 等），不再只有一句「未就绪」
+      let message = e instanceof Error ? e.message : String(e);
+      if (message.includes('数据层未就绪')) {
+        const detail = getLastLiveDbError();
+        if (detail) message = message.replace('（数据层未就绪）', `：${detail}`);
+        message += '。可重试；若仍失败请重启应用';
+      }
+      toast(`初始化失败：${message}`, 'error');
       setBusy(false);
     }
   }, [semester, courses, templates, checked, freeText, leave]);
@@ -508,6 +516,52 @@ export default function OnboardingWizard({
     leave({ taskIds: [] });
   }, [leave]);
 
+  // P1：模态焦点管理——打开聚焦主操作；Tab 在当前层内循环（确认层打开时仅限确认层，
+  // 背景不再可 Tab 到达）；卸载后焦点还给打开前的元素
+  const overlayRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null;
+    const root = overlayRef.current;
+    if (!root) return;
+    const scopeOf = (): HTMLElement =>
+      root.querySelector<HTMLElement>(`.${styles.confirmBackdrop}`) ?? root;
+    const focusables = (): HTMLElement[] =>
+      Array.from(
+        scopeOf().querySelectorAll<HTMLElement>(
+          'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+        ),
+      );
+    (root.querySelector<HTMLElement>('[data-testid="onboarding-next"]') ?? focusables()[0])?.focus();
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key !== 'Tab') return;
+      const items = focusables();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      const scope = scopeOf();
+      const outside = !active || !scope.contains(active);
+      if (e.shiftKey && (outside || active === first)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (outside || active === last)) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => {
+      document.removeEventListener('keydown', onKey, true);
+      prev?.focus();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (askLeave) {
+      overlayRef.current?.querySelector<HTMLElement>('[data-testid="esc-no"]')?.focus();
+    }
+  }, [askLeave]);
+
   const s = semester;
   const isLast = step === STEP_COUNT - 1;
   const canNext = step < STEP_COUNT;
@@ -516,6 +570,7 @@ export default function OnboardingWizard({
 
   return (
     <div
+      ref={overlayRef}
       className={`${styles.overlay} ${leaving ? styles.overlayLeaving : ''}`}
       role="dialog"
       aria-modal="true"

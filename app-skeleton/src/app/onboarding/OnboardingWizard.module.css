@@ -82,7 +82,10 @@
 .card {
   position: relative;
   width: min(620px, calc(100vw - 64px));
-  min-height: 460px;
+  /* P1：低窗口/文字放大时内容可滚动，操作区不被裁切（min-height 同步收上限） */
+  min-height: min(460px, calc(100dvh - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   padding: 40px 48px 28px;

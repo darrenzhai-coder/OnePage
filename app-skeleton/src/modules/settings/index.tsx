@@ -1,5 +1,8 @@
+import { lazy } from 'react';
 import type { ModuleDefinition } from '@contracts/types';
-import SettingsPage from './SettingsPage';
+
+// P2：页面懒加载，入口仅留元数据
+const SettingsPage = lazy(() => import('./SettingsPage'));
 
 const moduleDef: ModuleDefinition = {
   id: 'settings',

@@ -25,3 +25,11 @@ Desktop.ini
 fixtures/ocr-samples/
 
 release-out/
+# 安装包与本地备份（体积大，不进版本库；安装包经 release 流程分发）
+release/
+legacy-backup-*.zip
+legacy-repo.bundle
+
+# IDE/工具环境目录
+.arts/
+.codeartsdoer/

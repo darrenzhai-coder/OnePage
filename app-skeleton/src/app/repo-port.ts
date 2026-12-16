@@ -130,22 +130,25 @@ export const repoPort = {
   async createTask(input: TaskInput): Promise<Task> {
     if (!isMock) {
       const repos = await tryRepos();
-      if (repos) {
-        // 调用方（AI 草稿/插件）可能给的是占位 typeId：解析不到就落一个「未分类」类型，
-        // 否则会被 task.type_id 外键拦下
-        const types = await repos.taskTypes.list();
-        let typeId = types.find((t) => t.id === input.typeId)?.id;
-        if (!typeId) {
-          const fallback =
-            types.find((t) => t.name === '未分类') ??
-            (await repos.taskTypes.create({ name: '未分类', color: '#9ca3af' }));
-          typeId = fallback.id;
-        }
-        return repos.tasks.create({ ...input, typeId }).then((created) => {
-          trackUsage('task.create');
-          return created;
-        });
+      // P0：真实环境数据库不可用时必须报错——写入内存 fixtures 会让用户以为已保存，
+      // 重启后数据丢失（假成功比失败更坏）。fixtures 仅供 VITE_USE_MOCK=1 显式演示。
+      if (!repos) {
+        throw new Error('数据库不可用：任务未保存。请重启应用或检查数据目录权限后重试。');
       }
+      // 调用方（AI 草稿/插件）可能给的是占位 typeId：解析不到就落一个「未分类」类型，
+      // 否则会被 task.type_id 外键拦下
+      const types = await repos.taskTypes.list();
+      let typeId = types.find((t) => t.id === input.typeId)?.id;
+      if (!typeId) {
+        const fallback =
+          types.find((t) => t.name === '未分类') ??
+          (await repos.taskTypes.create({ name: '未分类', color: '#9ca3af' }));
+        typeId = fallback.id;
+      }
+      return repos.tasks.create({ ...input, typeId }).then((created) => {
+        trackUsage('task.create');
+        return created;
+      });
     }
     const task: Task = {
       ...input,
@@ -164,15 +167,13 @@ export const repoPort = {
   async updateTask(id: string, patch: Partial<Task>): Promise<Task | null> {
     if (!isMock) {
       const repos = await tryRepos();
-      if (repos) {
-        try {
-          const updated = await repos.tasks.update(id, patch);
-          if (patch.status === 'done') trackUsage('task.complete');
-          return updated;
-        } catch {
-          return null;
-        }
+      if (!repos) {
+        throw new Error('数据库不可用：任务修改未保存。请重启应用或检查数据目录权限后重试。');
       }
+      // P0：写失败（含 id 不存在）直接抛给调用方，不再吞错返回 null 伪装成功
+      const updated = await repos.tasks.update(id, patch);
+      if (patch.status === 'done') trackUsage('task.complete');
+      return updated;
     }
     const t = fixtureTasks.find((x) => x.id === id);
     if (!t) return null;

@@ -258,13 +258,22 @@ export default function GanttPage(): JSX.Element {
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        // P1：文本编辑控件内的 Ctrl+Z 是原生文本撤销，不能劫持为任务撤销
+        const target = e.target as HTMLElement | null;
+        if (
+          target &&
+          (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+        ) {
+          return;
+        }
+        if (undoStack.length === 0) return;
         e.preventDefault();
         void undo();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [undo]);
+  }, [undo, undoStack]);
 
   /* -------------------- 指针交互 -------------------- */
   const localPoint = (e: { clientX: number; clientY: number }): { x: number; y: number } => {
@@ -320,6 +329,7 @@ export default function GanttPage(): JSX.Element {
     try {
       const repos = await getRepos();
       const { task } = await createTaskInRange(repos, { typeId, start, end, title });
+      notifyTaskChanged(task.id);
       setToast({
         text: `已创建「${task.title}」（${start} ~ ${end}）`,
         action: { label: '撤销', kind: 'undo-create', taskId: task.id },
@@ -342,6 +352,8 @@ export default function GanttPage(): JSX.Element {
     try {
       const repos = await getRepos();
       await repos.tasks.update(taskId, { title });
+      // P0：写库后必须广播，其他页面（任务列表/今日待办/紧迫度）才能同步刷新
+      notifyTaskChanged(taskId);
       setToast({ text: '已重命名' });
       await refresh();
     } catch (err) {
@@ -357,6 +369,8 @@ export default function GanttPage(): JSX.Element {
       try {
         const repos = await getRepos();
         await repos.tasks.update(state.task.id, commit.patch);
+        // P0：拖拽改期同样广播任务变更
+        notifyTaskChanged(state.task.id);
         trackUsage('gantt.drag');
         setUndoStack((prev) => pushUndo(prev, makeUndoEntry(state.task, commit)));
         setToast({ text: commit.label });
@@ -381,6 +395,7 @@ export default function GanttPage(): JSX.Element {
         const repos = await getRepos();
         const updated = await repos.tasks.update(task.id, patch);
         if (!updated) throw new Error('任务不存在');
+        notifyTaskChanged(task.id);
         setUndoStack((prev) =>
           pushUndo(prev, {
             taskId: task.id,
@@ -515,7 +530,7 @@ export default function GanttPage(): JSX.Element {
         viewportWidth,
       });
       const x = dateToX(s, todayISO());
-      el.scrollTo({ left: Math.max(0, x - el.clientWidth / 2), behavior: 'smooth' });
+      el.scrollTo({ left: Math.max(0, x - el.clientWidth / 2), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     });
   };
 

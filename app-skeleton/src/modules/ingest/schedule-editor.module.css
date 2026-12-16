@@ -34,7 +34,8 @@
 
 .toggle {
   flex: 0 0 auto;
-  color: var(--app-brand, #4b7bec);
+  /* P4：--app-brand 是未定义的旧令牌，统一走主题主色 */
+  color: var(--app-primary-text, var(--app-primary));
   font-size: 12px;
 }
 
@@ -50,9 +51,10 @@
   align-items: center;
   gap: 10px;
   padding: 8px 10px;
-  border: 1px solid rgba(75, 123, 236, 0.35);
+  /* P4：硬编码蓝色改主题令牌，深色主题下不再突兀 */
+  border: 1px solid color-mix(in srgb, var(--app-primary) 35%, transparent);
   border-radius: 8px;
-  background: rgba(75, 123, 236, 0.08);
+  background: var(--app-primary-soft);
   color: var(--app-text);
   font-size: 12px;
 }
@@ -60,10 +62,10 @@
 .useDetected {
   flex: 0 0 auto;
   padding: 3px 8px;
-  border: 1px solid var(--app-brand, #4b7bec);
+  border: 1px solid var(--app-primary);
   border-radius: 6px;
   background: none;
-  color: var(--app-brand, #4b7bec);
+  color: var(--app-primary-text, var(--app-primary));
   cursor: pointer;
   font-size: 12px;
 }

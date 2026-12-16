@@ -154,7 +154,12 @@ pub fn run() {
             let menu = MenuBuilder::new(app).items(&[&open, &pause, &quit]).build()?;
             TrayIconBuilder::with_id("main")
                 .tooltip("寸页流年 · OnePage")
-                .icon(app.default_window_icon().expect("default window icon").clone())
+                .icon(
+                    // P3：图标缺失作为 setup 错误上抛（写 crash log），不直接 panic
+                    app.default_window_icon()
+                        .ok_or("default window icon 缺失（构建资源配置异常）")?
+                        .clone(),
+                )
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, event| match event.id().as_ref() {

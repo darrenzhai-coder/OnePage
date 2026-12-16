@@ -9,6 +9,7 @@ import type { FormEvent, KeyboardEvent } from 'react';
 import type { Task } from '@contracts/types';
 import { buildTaskInput, parseQuickInput } from './parse-quick-input';
 import { isLive, taskRepo } from './live-task-repo';
+import { notifyTaskChanged } from '../../lib/db/events';
 import { readClipboardText } from './clipboard';
 import styles from './quick-capture.module.css';
 
@@ -91,6 +92,8 @@ export default function QuickCapturePanel({
     setError(null);
     try {
       const created = await taskRepo.create(buildTaskInput(parsed));
+      // P0：快速录入也要广播任务变更——甘特/任务列表/调度缓存依赖该事件刷新
+      notifyTaskChanged(created.id);
       setText('');
       setFlash(`已添加：${created.title}`);
       onCreated?.(created);

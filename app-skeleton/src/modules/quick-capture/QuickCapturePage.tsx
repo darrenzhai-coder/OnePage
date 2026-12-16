@@ -114,28 +114,6 @@ export default function QuickCapturePage() {
 
       <QuickCapturePanel />
 
-      {import.meta.env.DEV && (
-        <section className={styles.statusCard}>
-          <h3>原生能力接入状态</h3>
-          <ul>
-            <li>
-              全局热键 <code>register_shortcut</code> ——{' '}
-              <b>{shortcut?.ok ? '已接通' : isTauriRuntime() ? '待 zfk 交付' : '浏览器环境不可用'}</b>
-            </li>
-            <li>
-              独立小窗 <code>open_quick_capture</code> —— <b>待 zfk 交付</b>；小窗内容已备好
-              （<code>QuickCaptureWindow</code>）
-            </li>
-            <li>
-              剪贴板 <code>clipboard-manager</code> —— <b>需要 allow-read-text</b>
-              （插件默认不授权任何命令，见申请单 A4）
-            </li>
-            <li>
-              数据层 <code>TaskRepo</code> —— <b>当前用 mock 顶替</b>（等 hhy 的 A1）
-            </li>
-          </ul>
-        </section>
-      )}
     </div>
   );
 }

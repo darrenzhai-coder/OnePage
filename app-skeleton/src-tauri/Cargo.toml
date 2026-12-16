@@ -1,6 +1,6 @@
 [package]
 name = "student-workbench"
-version = "27.0.2"
+version = "27.0.3"
 description = "寸页流年 · OnePage"
 edition = "2021"
 
@@ -41,3 +41,5 @@ windows = { version = "0.62", features = [
 ] }
 # 与 tauri-plugin-sql 2.6 内部同一 sqlx 0.8.x 实例（通知后台线程直接读库用，见 notifier.rs）
 sqlx = { version = "0.8", features = ["sqlite", "runtime-tokio"] }
+# P3：async 命令内的重试等待改用 tokio::time::sleep（替代阻塞 runtime 的 thread::sleep）
+tokio = { version = "1", features = ["time"] }

@@ -205,7 +205,7 @@ export default function ConfirmPanel({
                   <td>
                     <button
                       type="button"
-                      className={styles.secondaryBtn}
+                      className="ui-btn-ghost"
                       onClick={() => onRemove(c.id)}
                       aria-label="移除这条"
                     >
@@ -226,10 +226,10 @@ export default function ConfirmPanel({
             : `已勾选 ${selected.length} 条，入库后可在甘特看到`}
         </span>
         <div className={styles.row}>
-          <button type="button" className={styles.secondaryBtn} onClick={onCancel} disabled={busy}>
+          <button type="button" className="ui-btn-ghost" onClick={onCancel} disabled={busy}>
             取消（不写库）
           </button>
-          <button type="button" className={styles.primaryBtn} onClick={onCommit} disabled={!canCommit}>
+          <button type="button" className="ui-btn-primary" onClick={onCommit} disabled={!canCommit}>
             {busy ? '写入中…' : `确认入库 ${selected.length} 条`}
           </button>
         </div>

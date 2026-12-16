@@ -87,17 +87,38 @@ export function projectRoot(): string {
   return path.resolve(here, '../../../..');
 }
 
+/** 生产迁移清单：src-tauri/src/lib.rs 中 include_str! 登记的文件名（唯一权威来源） */
+function productionMigrationFiles(root: string): string[] {
+  const libRs = readFileSync(path.join(root, 'src-tauri', 'src', 'lib.rs'), 'utf8');
+  return [...libRs.matchAll(/include_str!\("\.\.\/\.\.\/db\/migrations\/([^"]+\.sql)"\)/g)].map(
+    (m) => m[1],
+  );
+}
+
 /** 读取骨架里的迁移 SQL（与 Rust include_str! 用的是同一份文件） */
 export function readMigrationSql(): string {
   const root = projectRoot();
-  // 首选执行源：db/migrations 下全部按版本顺序拼接（001、002…）
   const migrationsDir = path.join(root, 'db', 'migrations');
   if (existsSync(migrationsDir)) {
     const files = readdirSync(migrationsDir)
       .filter((f) => f.endsWith('.sql'))
       .sort();
     if (files.length > 0) {
-      return files.map((f) => readFileSync(path.join(migrationsDir, f), 'utf8')).join('\n');
+      // P3：测试必须复用生产迁移清单（lib.rs migrations() 的 include_str! 登记），
+      // 双向校验——目录有而生产未登记 / 生产登记而文件缺失，都立即失败，
+      // 杜绝「测试通过、生产未迁移」；执行顺序 = 生产 version 顺序。
+      const registered = productionMigrationFiles(root);
+      const missing = files.filter((f) => !registered.includes(f));
+      if (missing.length > 0) {
+        throw new Error(
+          `迁移未在生产登记（src-tauri/src/lib.rs migrations()）：${missing.join(', ')}`,
+        );
+      }
+      const orphan = registered.filter((f) => !files.includes(f));
+      if (orphan.length > 0) {
+        throw new Error(`生产登记了不存在的迁移文件：${orphan.join(', ')}`);
+      }
+      return registered.map((f) => readFileSync(path.join(migrationsDir, f), 'utf8')).join('\n');
     }
   }
   // 单独交付 A1（未带 db/ 目录）时回退到同目录镜像 schema.sql

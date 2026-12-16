@@ -123,18 +123,18 @@
 .qcpError {
   padding: 8px 10px;
   font-size: 13px;
-  color: var(--app-danger);
-  background: #fef2f2;
-  border: 1px solid #fecaca;
+  color: color-mix(in srgb, var(--app-danger) 72%, var(--app-text));
+  background: var(--app-danger-soft);
+  border: 1px solid color-mix(in srgb, var(--app-danger) 35%, transparent);
   border-radius: var(--app-radius-sm);
 }
 
 .qcpFlash {
   padding: 8px 10px;
   font-size: 13px;
-  color: var(--app-success);
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
+  color: color-mix(in srgb, var(--app-success) 72%, var(--app-text));
+  background: var(--app-success-soft);
+  border: 1px solid color-mix(in srgb, var(--app-success) 35%, transparent);
   border-radius: var(--app-radius-sm);
 }
 

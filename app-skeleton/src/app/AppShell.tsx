@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { ComponentType, CSSProperties } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import {
+  BarChart3,
   Bell,
   Command,
   Search,
@@ -9,15 +10,20 @@ import {
   CircleHelp,
   CalendarDays,
   ChevronRight,
-  icons,
+  GanttChartSquare,
   LayoutGrid,
+  ListChecks,
   Minus,
   PanelLeftClose,
   PanelLeftOpen,
+  ScanText,
+  Settings,
   Square,
   Sparkles,
   X,
+  Zap,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import type { ModuleDefinition, Task } from '@contracts/types';
 import { moduleRegistry } from './registry';
 import { getSetting, onStatusItemsChange, setSetting, toast, type StatusItem } from './shell-api';
@@ -30,6 +36,7 @@ import SuggestionCard from './ai/SuggestionCard';
 import CommandPalette, { type CommandItem } from './global/CommandPalette';
 import NotificationCenter, { type NotificationItem } from './global/NotificationCenter';
 import HelpPanel from './help/HelpPanel';
+import PageSkeleton from './components/PageSkeleton';
 import styles from './AppShell.module.css';
 
 interface NavEntry {
@@ -37,11 +44,25 @@ interface NavEntry {
   name: string;
   icon?: string;
   order?: number;
-  component: unknown;
+  // P4：类型化组件位（替代 unknown + 渲染前强转），支持 lazy 组件
+  component: ComponentType;
 }
 
+// P2：显式图标表替代全量 icons 动态索引——全量注册表进主包且阻碍 tree-shaking
+const NAV_ICONS: Record<string, LucideIcon> = {
+  BarChart3,
+  CalendarDays,
+  GanttChartSquare,
+  LayoutGrid,
+  ListChecks,
+  ScanText,
+  Settings,
+  Sparkles,
+  Zap,
+};
+
 function NavIcon({ name }: { name?: string }) {
-  const Cmp = name ? icons[name as keyof typeof icons] : undefined;
+  const Cmp = name ? NAV_ICONS[name] : undefined;
   if (Cmp) return <Cmp size={16} />;
   return <LayoutGrid size={16} />;
 }
@@ -175,9 +196,12 @@ export default function AppShell() {
     void invoke('frontend_ready').catch(() => undefined);
   }, []);
 
-  const navEntries: NavEntry[] = [...moduleRegistry, ...builtins].sort(
-    (a, b) => (a.order ?? 100) - (b.order ?? 100),
-  );
+  const navEntries: NavEntry[] = [
+    // P4：契约 ModuleDefinition.component 为 unknown（插件宿主宽容），进入导航前
+    // 统一收窄为 ComponentType（lazy 组件兼容），渲染处不再需要强转
+    ...moduleRegistry.map((m) => ({ ...m, component: m.component as ComponentType })),
+    ...builtins,
+  ].sort((a, b) => (a.order ?? 100) - (b.order ?? 100));
 
   const [active, setActive] = useState<string>('');
 
@@ -654,7 +678,7 @@ export default function AppShell() {
   const unread = notifSeen ? 0 : notifications.length;
 
   const activeEntry = navEntries.find((m) => m.id === active);
-  const ActiveComponent = activeEntry?.component as (() => JSX.Element) | undefined;
+  const ActiveComponent = activeEntry?.component;
 
   const onQuickCapture = async () => {
     try {
@@ -982,7 +1006,11 @@ export default function AppShell() {
         <div className={styles.contentWrap}>
           <main className={`${styles.content} ${fading ? styles.fading : ''}`} ref={contentRef}>
             {ActiveComponent ? (
-              <ActiveComponent />
+              // P2：懒加载模块的加载态（甘特首页为静态导入，不经此 fallback）
+              // 精修 D3：纯文字改为骨架屏，加载前后布局不跳动
+              <Suspense fallback={<PageSkeleton />}>
+                <ActiveComponent />
+              </Suspense>
             ) : (
               <div className={styles.contentEmpty}>
                 没有注册的模块。请按契约创建 src/modules/模块名/index.tsx。

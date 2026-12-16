@@ -91,7 +91,8 @@ async fn checkpoint_wal_at(dir: &std::path::Path) -> Result<(), String> {
             return Ok(());
         }
         if attempt < 3 {
-            std::thread::sleep(std::time::Duration::from_millis(200));
+            // P3：异步等待，不再阻塞 async runtime 工作线程
+            tokio::time::sleep(std::time::Duration::from_millis(200)).await;
         }
     }
     let _ = conn.close().await;
@@ -101,9 +102,29 @@ async fn checkpoint_wal_at(dir: &std::path::Path) -> Result<(), String> {
     ))
 }
 
-async fn checkpoint_wal(app: &tauri::AppHandle) -> Result<(), String> {
-    let dir = app.path().app_config_dir().map_err(|e| e.to_string())?;
-    checkpoint_wal_at(&dir).await
+
+// P1：VACUUM INTO 一致性快照。单条命令在源库读事务内生成完整副本，包含 WAL 中
+// 已提交数据，规避「checkpoint + fs::copy」与并发写竞争产生的不一致副本；
+// SQLite 要求目标文件不存在，物理上杜绝覆盖。
+async fn vacuum_into(src: &std::path::Path, target: &std::path::Path) -> Result<(), String> {
+    use sqlx::{ConnectOptions, Connection};
+    use std::str::FromStr;
+    let url = format!("sqlite:{}", src.to_string_lossy());
+    let opts = sqlx::sqlite::SqliteConnectOptions::from_str(&url)
+        .map_err(|e| format!("BACKUP_URL: {e}"))?
+        .create_if_missing(false)
+        .busy_timeout(std::time::Duration::from_secs(5));
+    let mut conn = opts
+        .connect()
+        .await
+        .map_err(|e| format!("BACKUP_CONNECT: {e}"))?;
+    let result = sqlx::query("VACUUM INTO ?")
+        .bind(target.to_string_lossy().to_string())
+        .execute(&mut conn)
+        .await
+        .map_err(|e| format!("BACKUP_COPY: VACUUM INTO 失败 {e}"));
+    let _ = conn.close().await;
+    result.map(|_| ())
 }
 
 #[tauri::command]
@@ -173,9 +194,17 @@ async fn verify_backup_file(src: &std::path::Path, copy: &std::path::Path) -> Re
         .connect()
         .await
         .map_err(|e| format!("BACKUP_VERIFY: 源库只读打开失败 {e}"))?;
-    for table in ["tasks", "settings", "courses", "semesters"] {
-        let s = count_rows_in(&mut sconn, table).await?;
-        let c = count_rows_in(&mut cconn, table).await?;
+    // P1：校验覆盖全部用户表（原仅 tasks/settings/courses/semesters 四表，
+    // exams、任务依赖、目标等表漏检）。表名取自源库 sqlite_master，非外部输入。
+    let tables: Vec<(String,)> = sqlx::query_as(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
+    )
+    .fetch_all(&mut sconn)
+    .await
+    .map_err(|e| format!("BACKUP_VERIFY: 读取源库表清单失败 {e}"))?;
+    for (table,) in tables {
+        let s = count_rows_in(&mut sconn, &table).await?;
+        let c = count_rows_in(&mut cconn, &table).await?;
         if s != c {
             let _ = cconn.close().await;
             let _ = sconn.close().await;
@@ -192,12 +221,22 @@ async fn verify_backup_file(src: &std::path::Path, copy: &std::path::Path) -> Re
 #[tauri::command]
 pub async fn db_backup(app: tauri::AppHandle, path: String) -> Result<bool, String> {
     let src = db_path(&app)?;
-    // 先合并 WAL，保证拷出的单文件自包含（T3.2：备份须包含刚写入的数据）
-    checkpoint_wal(&app).await?;
-    fs::copy(&src, &path).map_err(|e| format!("BACKUP_COPY: {e}"))?;
+    let target = std::path::Path::new(&path);
+    // P0 路径安全：禁止覆盖任何已存在文件（原 fs::copy 无提示覆盖任意路径），
+    // 禁止把备份指向正在使用的库自身。保存对话框之外的后端防线。
+    if target == src {
+        return Err("BACKUP_COPY: 备份目标不能是正在使用的数据库文件".into());
+    }
+    if target.exists() {
+        return Err(format!(
+            "BACKUP_EXISTS: 目标文件已存在，拒绝覆盖（{path}），请另选文件名"
+        ));
+    }
+    // P1：VACUUM INTO 一致性快照，含 WAL 已提交数据（T3.2：备份须包含刚写入的数据）
+    vacuum_into(&src, target).await?;
     // R1(b)：假成功比失败更坏——校验不通过就删掉副本并报错
-    if let Err(e) = verify_backup_file(&src, std::path::Path::new(&path)).await {
-        return Err(match fs::remove_file(&path) {
+    if let Err(e) = verify_backup_file(&src, target).await {
+        return Err(match fs::remove_file(target) {
             Ok(_) => e,
             Err(re) => format!("{e}；且删除不一致副本失败: {re}（请手动删除 {path}）"),
         });
@@ -261,8 +300,9 @@ pub(crate) async fn auto_backup_daily(app: &tauri::AppHandle) -> Result<(), Stri
     let today = today_local().await?;
     let target = dir.join(format!("auto-{today}.db"));
     if !target.exists() {
-        checkpoint_wal(app).await?;
-        fs::copy(&src, &target).map_err(|e| format!("AUTO_BACKUP_COPY: {e}"))?;
+        vacuum_into(&src, &target)
+            .await
+            .map_err(|e| format!("AUTO_BACKUP_COPY: {e}"))?;
         if let Err(e) = verify_backup_file(&src, &target).await {
             return Err(match fs::remove_file(&target) {
                 Ok(_) => e,
@@ -332,8 +372,7 @@ pub async fn db_restore(app: tauri::AppHandle, path: String) -> Result<bool, Str
     // 2) 结构校验（截断/坏页在此被拦）
     quick_check_file(std::path::Path::new(&path)).await?;
 
-    // 3) 预备份当前库（先合并 WAL），失败则中止——不允许无退路替换
-    checkpoint_wal(&app).await?;
+    // 3) 预备份当前库（VACUUM INTO 一致性快照），失败则中止——不允许无退路替换
     let src = db_path(&app)?;
     let secs = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -346,7 +385,9 @@ pub async fn db_restore(app: tauri::AppHandle, path: String) -> Result<bool, Str
         .join("StudentWorkbenchBackup");
     fs::create_dir_all(&backup_dir).map_err(|e| format!("PRE_RESTORE_BACKUP: {e}"))?;
     let pre = backup_dir.join(format!("pre-restore-{secs}.db"));
-    fs::copy(&src, &pre).map_err(|e| format!("PRE_RESTORE_BACKUP: {e}"))?;
+    vacuum_into(&src, &pre)
+        .await
+        .map_err(|e| format!("PRE_RESTORE_BACKUP: {e}"))?;
 
     // 4) 写恢复标记（候选文件拷到 config 目录，保证与 sw.db 同卷可原子改名）
     let marker = src.with_file_name(RESTORE_MARKER);
@@ -399,17 +440,37 @@ pub(crate) fn apply_pending_restore(app: &tauri::AppHandle) -> Result<(), String
         return Err(abort(format!("标记文件结构校验失败: {e}")));
     }
 
-    if db.exists() {
-        fs::remove_file(&db).map_err(|e| abort(format!("删除旧 sw.db 失败: {e}")))?;
-    }
-    if wal.exists() {
-        fs::remove_file(&wal).map_err(|e| abort(format!("删除 sw.db-wal 失败: {e}")))?;
-    }
-    if shm.exists() {
-        fs::remove_file(&shm).map_err(|e| abort(format!("删除 sw.db-shm 失败: {e}")))?;
+    // P0 安全序：旧库绝不先删——先同卷改名保留，标记替换成功后才清理；
+    // 任一步失败把已移走的旧库文件改回，保证「恢复失败也不丢现有数据」。
+    let pairs = [
+        (db.clone(), dir.join("sw.db.pre-restore")),
+        (wal.clone(), dir.join("sw.db-wal.pre-restore")),
+        (shm.clone(), dir.join("sw.db-shm.pre-restore")),
+    ];
+    let mut moved: Vec<(PathBuf, PathBuf)> = Vec::new();
+    for (from, to) in pairs {
+        if from.exists() {
+            if let Err(e) = fs::rename(&from, &to) {
+                for (f, t) in moved.iter().rev() {
+                    let _ = fs::rename(t, f);
+                }
+                return Err(abort(format!("旧库改名保留失败 {}: {e}", from.display())));
+            }
+            moved.push((from, to));
+        }
     }
 
-    fs::rename(&marker, &db).map_err(|e| abort(format!("标记改名 sw.db 失败: {e}")))?;
+    if let Err(e) = fs::rename(&marker, &db) {
+        for (f, t) in moved.iter().rev() {
+            let _ = fs::rename(t, f);
+        }
+        return Err(abort(format!("标记改名 sw.db 失败: {e}（旧库已改回）")));
+    }
+
+    // 替换成功：清理旧库副本；清理失败仅残留 .pre-restore 文件，不影响恢复结果
+    for (_, t) in moved {
+        let _ = fs::remove_file(t);
+    }
     Ok(())
 }
 
@@ -449,6 +510,56 @@ fn bind_param<'q>(
     }
 }
 
+/* P0：db_tx 语句白名单。注释承诺「仅写语句」，这里真正落实：
+ * - 仅允许 INSERT/UPDATE/DELETE 开头（拒绝 SELECT/PRAGMA/ATTACH/DROP/COMMIT 等）；
+ * - 禁止分号拼接多语句（字符串字面量内的分号除外，如任务标题 "a;b"）。
+ */
+fn validate_tx_statement(sql: &str) -> Result<(), String> {
+    let trimmed = sql.trim();
+    let head = trimmed
+        .split(|c: char| c.is_whitespace() || c == '(')
+        .next()
+        .unwrap_or("")
+        .to_ascii_uppercase();
+    if !matches!(head.as_str(), "INSERT" | "UPDATE" | "DELETE") {
+        return Err(format!("DB_TX_FORBIDDEN: 仅允许 INSERT/UPDATE/DELETE 写语句: {sql}"));
+    }
+    let mut in_single = false;
+    let mut in_double = false;
+    let mut chars = trimmed.char_indices().peekable();
+    let mut semicolons: Vec<usize> = Vec::new();
+    while let Some((i, c)) = chars.next() {
+        if in_single {
+            if c == '\'' {
+                // SQL 单引号转义为双写 ''
+                if chars.peek().map(|(_, nc)| *nc) == Some('\'') {
+                    chars.next();
+                } else {
+                    in_single = false;
+                }
+            }
+        } else if in_double {
+            if c == '"' {
+                in_double = false;
+            }
+        } else {
+            match c {
+                '\'' => in_single = true,
+                '"' => in_double = true,
+                ';' => semicolons.push(i),
+                _ => {}
+            }
+        }
+    }
+    // 仅允许末尾分号（其后再无其他语句内容）
+    for i in semicolons {
+        if trimmed[i + 1..].trim().chars().any(|c| c != ';') {
+            return Err(format!("DB_TX_FORBIDDEN: 禁止多语句: {sql}"));
+        }
+    }
+    Ok(())
+}
+
 #[tauri::command]
 pub async fn db_tx(
     app: tauri::AppHandle,
@@ -456,6 +567,11 @@ pub async fn db_tx(
 ) -> Result<Vec<u64>, String> {
     use sqlx::ConnectOptions;
     use std::str::FromStr;
+
+    // 白名单校验在 BEGIN 之前整批完成：任一语句非法则整批拒绝，不产生任何写
+    for st in &statements {
+        validate_tx_statement(&st.sql)?;
+    }
 
     // 与 tauri-plugin-sql 同一文件：app_config_dir()/sw.db（wrapper.rs path_mapper）
     let dir = app.path().app_config_dir().map_err(|e| e.to_string())?;
@@ -547,11 +663,14 @@ async fn run_tesseract(
         args.push(mode.to_string());
     }
     args.push("tsv".to_string());
-    let output = sidecar
-        .args(args)
-        .output()
-        .await
-        .map_err(|e| format!("OCR_EXEC_FAILED: {e}"))?;
+    // P3：sidecar 进程 60s 超时——原实现无上限，模型/图片异常时前端永远等待
+    let output = tokio::time::timeout(
+        std::time::Duration::from_secs(60),
+        sidecar.args(args).output(),
+    )
+    .await
+    .map_err(|_| "OCR_TIMEOUT: tesseract 超过 60s 未返回，请缩小图片或重试".to_string())?
+    .map_err(|e| format!("OCR_EXEC_FAILED: {e}"))?;
     if !output.status.success() {
         return Err(format!(
             "OCR_FAILED({}): {}",
@@ -566,7 +685,13 @@ async fn run_tesseract(
 #[tauri::command]
 pub async fn ocr_image(app: tauri::AppHandle, image_path: String) -> Result<OcrResult, String> {
     let start = std::time::Instant::now();
-    let (image_width, image_height) = image::image_dimensions(&image_path).unwrap_or((0, 0));
+    // P3：同步图片尺寸读取移入 spawn_blocking，不阻塞 async runtime
+    let path_for_dim = image_path.clone();
+    let (image_width, image_height) = tauri::async_runtime::spawn_blocking(move || {
+        image::image_dimensions(&path_for_dim).unwrap_or((0, 0))
+    })
+    .await
+    .unwrap_or((0, 0));
 
     // 1) Windows 系统 OCR：识别结果带词坐标，后续网格/聚行逻辑可直接复用
     if let Ok(bytes) = std::fs::read(&image_path) {
@@ -601,7 +726,12 @@ pub async fn ocr_image(app: tauri::AppHandle, image_path: String) -> Result<OcrR
 
     // 2) 兜底：Tesseract sidecar（binaries/README：tesseract-x86_64-pc-windows-msvc.exe + chi_sim）
     let stdout = run_tesseract(&app, &image_path, None).await?;
-    let (text, confidence, words) = parse_tesseract_tsv(&stdout);
+    // P3：TSV 解析（CPU 密集）移入 spawn_blocking
+    let (text, confidence, words) = tauri::async_runtime::spawn_blocking(move || {
+        parse_tesseract_tsv(&stdout)
+    })
+    .await
+    .map_err(|e| format!("OCR_PARSE_FAILED: {e}"))?;
     Ok(OcrResult {
         text,
         confidence,
@@ -1003,8 +1133,13 @@ pub fn detect_colored_blocks(img: &image::DynamicImage) -> Vec<CourseBlock> {
 /// 检测截图里的彩色课程块（前端逐块 OCR + 星期/节次由前端按坐标推断）。
 #[tauri::command]
 pub async fn detect_course_blocks(image_path: String) -> Result<Vec<CourseBlock>, String> {
-    let img = image::open(&image_path).map_err(|e| format!("OPEN_IMAGE_FAILED: {e}"))?;
-    Ok(detect_colored_blocks(&img))
+    // P3：图片解码 + 连通域扫描（CPU 密集）移入 spawn_blocking
+    tauri::async_runtime::spawn_blocking(move || {
+        let img = image::open(&image_path).map_err(|e| format!("OPEN_IMAGE_FAILED: {e}"))?;
+        Ok(detect_colored_blocks(&img))
+    })
+    .await
+    .map_err(|e| format!("DETECT_BLOCKS_FAILED: {e}"))?
 }
 
 // TSV 输出：第 12 列为词文本，第 11 列为置信度；过滤空词与 -1 置信度。
@@ -1917,5 +2052,53 @@ mod tests {
                 .collect::<Vec<_>>()
         );
         assert!(marks.len() >= 10, "节次轴段数过少：{marks:?}");
+    }
+}
+#[cfg(test)]
+mod tx_whitelist_tests {
+    use super::validate_tx_statement;
+
+    #[test]
+    fn allows_parameterized_write_statements() {
+        assert!(validate_tx_statement("INSERT INTO tasks(id, title) VALUES(?, ?)").is_ok());
+        assert!(validate_tx_statement("UPDATE tasks SET title = ? WHERE id = ?").is_ok());
+        assert!(validate_tx_statement("DELETE FROM tasks WHERE id = ?").is_ok());
+        // 小写与前导空白同样允许
+        assert!(validate_tx_statement("  update tasks set progress = 1 where id = 'x'").is_ok());
+    }
+
+    #[test]
+    fn rejects_non_write_statements() {
+        for sql in [
+            "SELECT * FROM tasks",
+            "DROP TABLE tasks",
+            "PRAGMA journal_mode = WAL",
+            "ATTACH DATABASE '/tmp/x' AS x",
+            "COMMIT",
+            "BEGIN IMMEDIATE",
+            "WITH x AS (SELECT 1) DELETE FROM tasks",
+            "",
+            "   ",
+        ] {
+            assert!(validate_tx_statement(sql).is_err(), "应拒绝: {sql}");
+        }
+    }
+
+    #[test]
+    fn rejects_multi_statement_but_allows_semicolon_in_literals() {
+        // 多语句拼接拒绝
+        assert!(validate_tx_statement("DELETE FROM tasks; DROP TABLE tasks").is_err());
+        assert!(validate_tx_statement("UPDATE tasks SET title='a'; SELECT 1").is_err());
+        // 字符串字面量内的分号是合法数据（任务标题含分号）
+        assert!(validate_tx_statement("INSERT INTO tasks(id, title) VALUES('1', 'a;b')").is_ok());
+        // 转义单引号 '' 后的分号仍在字面量内
+        assert!(
+            validate_tx_statement("INSERT INTO tasks(id, title) VALUES('1', 'it''s;a')").is_ok()
+        );
+        // 双引号标识符内的分号不视为语句分隔
+        assert!(validate_tx_statement("UPDATE tasks SET title = ? WHERE \"weird;col\" = 1").is_ok());
+        // 末尾分号允许（含多个结尾分号）
+        assert!(validate_tx_statement("DELETE FROM tasks WHERE id = 'x';").is_ok());
+        assert!(validate_tx_statement("DELETE FROM tasks WHERE id = 'x'; ;").is_ok());
     }
 }

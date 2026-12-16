@@ -1,9 +1,12 @@
 // AI 模块入口（契约 module-entry.md：每模块 index.tsx 导出默认 ModuleDefinition，外壳自动注册）
+import { lazy } from 'react';
 import type { ModuleDefinition } from '@contracts/types';
 import { pushStatusItem, registerSettingsSection } from '@/app/shell-api';
-import AiPage from './AiPage';
 import AiSection from './AiSection';
 import { loadAiConfig } from './ai-config';
+
+// P2：AI 页面懒加载（AiSection 为设置区块，保持静态注册）
+const AiPage = lazy(() => import('./AiPage'));
 
 registerSettingsSection({ id: 'ai', title: 'AI', order: 40, component: AiSection });
 

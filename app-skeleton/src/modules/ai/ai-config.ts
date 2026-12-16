@@ -6,6 +6,34 @@ import { getSetting, setSetting } from '@/app/shell-api';
 
 export const AI_DEFAULT_BASE_URL = 'https://api.deepseek.com/v1';
 export const AI_DEFAULT_MODEL = 'deepseek-chat';
+
+// P1：服务商预设——选中即自动填好 Base URL 与模型，Key 获取入口一键直达；
+// 「自定义 / 本地模型」保留手动编辑（如 Ollama 等 OpenAI 兼容端点）
+export interface AiProviderPreset {
+  id: string;
+  name: string;
+  baseUrl: string;
+  model: string;
+  keyUrl: string;
+}
+
+export const AI_PROVIDERS: AiProviderPreset[] = [
+  {
+    id: 'deepseek',
+    name: 'DeepSeek（默认）',
+    baseUrl: AI_DEFAULT_BASE_URL,
+    model: AI_DEFAULT_MODEL,
+    keyUrl: 'https://platform.deepseek.com/api_keys',
+  },
+  {
+    id: 'openai',
+    name: 'OpenAI',
+    baseUrl: 'https://api.openai.com/v1',
+    model: 'gpt-4o-mini',
+    keyUrl: 'https://platform.openai.com/api-keys',
+  },
+  { id: 'custom', name: '自定义 / 本地模型', baseUrl: '', model: '', keyUrl: '' },
+];
 const KEY_BASE_URL = 'ai.baseUrl';
 const KEY_MODEL = 'ai.model';
 const KEY_TEMPERATURE = 'ai.temperature';

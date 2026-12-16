@@ -216,7 +216,7 @@ export default function SemesterPage() {
     setPendingClash(null);
   };
 
-  const saveCourse = () => {
+  const saveCourse = async () => {
     const lo = Math.min(form.startSection, form.endSection);
     const hi = Math.max(form.startSection, form.endSection);
     const course: Course = {
@@ -235,13 +235,22 @@ export default function SemesterPage() {
       defaultInvestment: form.defaultInvestment || undefined,
       courseStatus: 'taking',
     };
+    // P1：乐观更新必须等待数据层确认；失败还原列表并提示，杜绝「界面已存、实际未写」
+    const previous = state;
     setState((prev) => ({
       ...prev,
       courses: editingCourseId
         ? prev.courses.map((c) => (c.id === editingCourseId ? course : c))
         : [...prev.courses, course],
     }));
-    void persistCourse(course);
+    try {
+      const ok = await persistCourse(course);
+      if (!ok) throw new Error('数据层未确认写入（可能不可用）');
+    } catch (e) {
+      setState(previous);
+      setWarn(`课程保存失败，已还原：${e instanceof Error ? e.message : String(e)}`);
+      return;
+    }
     setEditingCourseId(null);
     setConfirmingEditDelete(false);
     setForm({ ...EMPTY_FORM, weekday: form.weekday });
@@ -279,11 +288,19 @@ export default function SemesterPage() {
     setPendingClash(null);
   }, [form]);
 
-  const removeCourse = (id: string) => {
+  const removeCourse = async (id: string) => {
+    // P1：删除同样等待数据层确认，失败还原（与 saveCourse 同一回滚模式）
+    const previous = state;
     setState((prev) => ({ ...prev, courses: prev.courses.filter((c) => c.id !== id) }));
     // 已删除的课要从批量选中集合里同步移除，否则「全选」状态和计数会虚高
     setSelectedCourseIds((prev) => prev.filter((x) => x !== id));
-    void persistCourseRemove(id);
+    try {
+      const ok = await persistCourseRemove(id);
+      if (!ok) throw new Error('数据层未确认删除（可能不可用）');
+    } catch (e) {
+      setState(previous);
+      setWarn(`课程删除失败，已还原：${e instanceof Error ? e.message : String(e)}`);
+    }
   };
 
   const allSelected = courses.length > 0 && selectedCourseIds.length === courses.length;
@@ -449,7 +466,19 @@ export default function SemesterPage() {
         </div>
       </section>
 
-      <ScheduleEditor schedule={state.schedule} onSave={saveScheduleFromEditor} />
+      {/* P2：逐节自定义收叠为可选高级项——默认只有统一作息（开始/时长/课间/总节数），
+          消除两套编辑器并存的困惑；正在使用逐节时间（含午休）时默认展开 */}
+      <details
+        open={Boolean(state.schedule.sectionTimes && state.schedule.sectionTimes.length > 0)}
+        style={{ margin: '0 0 12px', fontSize: 13 }}
+      >
+        <summary style={{ cursor: 'pointer', color: 'var(--app-text-muted)' }}>
+          逐节自定义时间（可选，适合有午休/晚休的作息）
+        </summary>
+        <div style={{ marginTop: 10 }}>
+          <ScheduleEditor schedule={state.schedule} onSave={saveScheduleFromEditor} />
+        </div>
+      </details>
 
       <SemesterCrud
         semesters={state.semesters}
@@ -490,17 +519,10 @@ export default function SemesterPage() {
         {courseFormOpen && (
           <>
             <div className={styles.formGrid}>
+            {/* P2：新建课程只需 课程名/星期/起止节 核心 4 项，其余收进「更多选项」 */}
             <label className={`${styles.field} ${styles.formGridWide}`}>
               <span>课程名</span>
               <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="高等数学" />
-            </label>
-            <label className={styles.field}>
-              <span>教师</span>
-              <input value={form.teacher} onChange={(e) => setForm({ ...form, teacher: e.target.value })} placeholder="张老师" />
-            </label>
-            <label className={styles.field}>
-              <span>地点</span>
-              <input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} placeholder="教三-201" />
             </label>
             <label className={styles.field}>
               <span>星期</span>
@@ -531,6 +553,21 @@ export default function SemesterPage() {
                 value={form.endSection}
                 onChange={(e) => setForm({ ...form, endSection: Number(e.target.value) })}
               />
+            </label>
+          </div>
+          {/* P2：教师/地点/单双周/颜色/学分/默认方向与投资属性默认折叠；编辑课程时展开 */}
+          <details open={Boolean(editingCourseId)} style={{ margin: '4px 0', fontSize: 13 }}>
+            <summary style={{ cursor: 'pointer', color: 'var(--app-text-muted)' }}>
+              更多选项（教师 / 地点 / 单双周 / 学分等）
+            </summary>
+            <div className={styles.formGrid} style={{ marginTop: 10 }}>
+            <label className={styles.field}>
+              <span>教师</span>
+              <input value={form.teacher} onChange={(e) => setForm({ ...form, teacher: e.target.value })} placeholder="张老师" />
+            </label>
+            <label className={styles.field}>
+              <span>地点</span>
+              <input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} placeholder="教三-201" />
             </label>
             <label className={styles.field}>
               <span>单双周</span>
@@ -582,7 +619,8 @@ export default function SemesterPage() {
                 <option value="exploration">探索型</option>
               </select>
             </label>
-          </div>
+            </div>
+          </details>
           <div className={styles.formActions}>
             <span className={styles.hint}>该课程生成的时间块任务会继承这两个设置</span>
             <button type="button" className="ui-btn-primary" onClick={addCourse}>
@@ -787,7 +825,7 @@ export default function SemesterPage() {
           {!live && (
             <button
               type="button"
-              className={styles.secondaryBtn}
+              className="ui-btn-ghost"
               onClick={() => {
                 setState(resetState());
                 setParity('all');

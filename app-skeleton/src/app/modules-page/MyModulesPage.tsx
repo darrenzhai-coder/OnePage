@@ -137,8 +137,10 @@ function TodayWidget({ version }: { version: number }) {
     setTasks((prev) => prev.filter((t) => t.id !== id));
     try {
       const result = await repoPort.updateTask(id, { status: 'done', progress: 100 });
-      if (!result) toast('勾选未写入（数据层不可用）', 'warn');
-      else notifyTaskChanged(id);
+      if (!result) {
+        toast('勾选未写入（数据层不可用）', 'warn');
+        void refresh(); // P1：写入失败时还原被乐观移除的行
+      } else notifyTaskChanged(id);
     } catch (e) {
       toast(`勾选失败：${String(e)}`, 'error');
       void refresh();

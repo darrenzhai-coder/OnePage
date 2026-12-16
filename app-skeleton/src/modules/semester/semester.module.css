@@ -160,9 +160,9 @@
   margin-top: 10px;
   padding: 7px 10px;
   font-size: 12px;
-  color: var(--app-warning);
-  background: #fffbeb;
-  border: 1px solid #fde68a;
+  color: color-mix(in srgb, var(--app-warning) 72%, var(--app-text));
+  background: var(--app-warning-soft);
+  border: 1px solid color-mix(in srgb, var(--app-warning) 35%, transparent);
   border-radius: var(--app-radius-sm);
 }
 
@@ -170,9 +170,9 @@
   margin-top: 10px;
   padding: 7px 10px;
   font-size: 12px;
-  color: var(--app-success);
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
+  color: color-mix(in srgb, var(--app-success) 72%, var(--app-text));
+  background: var(--app-success-soft);
+  border: 1px solid color-mix(in srgb, var(--app-success) 35%, transparent);
   border-radius: var(--app-radius-sm);
 }
 
@@ -285,38 +285,7 @@
   color: var(--app-danger);
 }
 
-.primaryBtn {
-  padding: 7px 14px;
-  font-size: 13px;
-  color: #fff;
-  background: var(--app-primary);
-  border: none;
-  border-radius: var(--app-radius-sm);
-  cursor: pointer;
-}
-
-.primaryBtn:hover:not(:disabled) {
-  background: var(--app-primary-hover);
-}
-
-.primaryBtn:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.secondaryBtn {
-  padding: 7px 14px;
-  font-size: 13px;
-  color: var(--app-text-muted);
-  background: var(--app-surface-2);
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-sm);
-  cursor: pointer;
-}
-
-.secondaryBtn:hover {
-  color: var(--app-text);
-}
+/* 精修 D5：按钮已收口到全局 .ui-btn-primary / .ui-btn-ghost（ui.css），本地类删除 */
 
 .segmented {
   display: inline-flex;

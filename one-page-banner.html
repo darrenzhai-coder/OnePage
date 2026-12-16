@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>One Page · 寸页流年</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    background: #000;
+    overflow: hidden;
+    font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    color: #fff;
+  }
+
+  /* 流动文字背景：整体旋转 -18deg，内部多行水平跑马灯 → 斜向条带流动 */
+  .bg-streams {
+    position: fixed;
+    inset: -35%;                 /* 放大一圈，旋转后仍能覆盖全屏 */
+    transform: rotate(-18deg);
+    z-index: 0;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    overflow: hidden;
+    /* 边缘渐隐，避免旋转后出现生硬的方角边界 */
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 55%, transparent 88%);
+            mask-image: radial-gradient(circle at 50% 50%, #000 55%, transparent 88%);
+  }
+
+  .row {
+    display: flex;
+    white-space: nowrap;
+  }
+
+  /* 每条轨道里放两份相同内容，translateX 从 0 到 -50% 实现无缝循环 */
+  .track {
+    display: flex;
+    flex-shrink: 0;
+    animation: stream linear infinite;
+    will-change: transform;
+  }
+
+  .track span {
+    font-size: clamp(30px, 4.2vw, 68px);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    /* 不透明度拉满 */
+    color: #fff;
+    padding: 0.25em 0.85em;
+    /* 多层辉光：近处实心晕 + 中层光晕 + 远处弥散 */
+    text-shadow:
+      0 0 4px  rgba(255, 255, 255, 0.95),
+      0 0 14px rgba(255, 255, 255, 0.75),
+      0 0 32px rgba(255, 255, 255, 0.45),
+      0 0 64px rgba(255, 255, 255, 0.22);
+  }
+
+  @keyframes stream {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+</style>
+</head>
+<body>
+  <!-- 流动文字条带层：JS 生成多行，避免手写重复 DOM -->
+  <div class="bg-streams" id="streams" aria-hidden="true"></div>
+
+  <script>
+    (function () {
+      var phrases = [
+        "One Page · 寸页流年",
+        "ONE PAGE",
+        "寸页流年",
+        "One Page",
+        "寸页流年 · One Page"
+      ];
+      var ROWS = 18;            // 行数 → 条带数量
+      var COPIES = 2;           // 每条轨道复制份数，用于无缝循环
+      var REPEAT = 12;          // 每份里文字重复次数
+      var box = document.getElementById("streams");
+
+      for (var i = 0; i < ROWS; i++) {
+        var row = document.createElement("div");
+        row.className = "row";
+
+        var track = document.createElement("div");
+        track.className = "track";
+        // 相邻行速度、方向交替，形成错落流动感
+        var speed = 26 + (i % 5) * 7;          // 26 ~ 54s
+        track.style.animationDuration = speed + "s";
+        if (i % 2 === 1) track.style.animationDirection = "reverse";
+
+        var text = phrases[i % phrases.length];
+        for (var c = 0; c < COPIES; c++) {
+          for (var r = 0; r < REPEAT; r++) {
+            var s = document.createElement("span");
+            s.textContent = text;
+            track.appendChild(s);
+          }
+        }
+        row.appendChild(track);
+        box.appendChild(row);
+      }
+    })();
+  </script>
+
+  <script>
+    /* 全屏切换：点击画面，或按 F / Enter / 空格 进入或退出；Esc 由浏览器原生退出。
+       requestFullscreen 必须由用户手势触发，因此这里不自动全屏。 */
+    (function () {
+      var root = document.documentElement;
+
+      function isFull() {
+        return document.fullscreenElement || document.webkitFullscreenElement || null;
+      }
+
+      function toggle() {
+        if (isFull()) {
+          var ex = document.exitFullscreen || document.webkitExitFullscreen;
+          if (!ex) return;
+          var p = ex.call(document);
+          if (p && p.catch) {
+            p.catch(function (err) {
+              // 失败不静默：控制台可见原因
+              console.warn("[全屏] 退出失败：", err && err.name, err && err.message);
+            });
+          }
+          return;
+        }
+        var req = root.requestFullscreen || root.webkitRequestFullscreen;
+        if (!req) {
+          // 浏览器不支持（如旧版 iOS Safari）：提示可见，避免无反馈的静默失败
+          console.warn("[全屏] 当前浏览器不支持 Fullscreen API，请改用 F11");
+          return;
+        }
+        var p2 = req.call(root);
+        if (p2 && p2.catch) {
+          p2.catch(function (err) {
+            console.warn("[全屏] 进入失败：", err && err.name, err && err.message);
+          });
+        }
+      }
+
+      document.addEventListener("click", toggle);
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "f" || e.key === "F" || e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggle();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

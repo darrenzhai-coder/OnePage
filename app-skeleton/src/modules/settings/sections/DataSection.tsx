@@ -11,6 +11,22 @@ import { compareRowCounts, downloadBackup, exportAll, importAll, serializeBackup
 import { DEMO_TASK_IDS_KEY, parseDemoIds } from '@/app/onboarding/onboarding-model';
 import styles from '../SettingsPage.module.css';
 
+// P1：CSV 模板下载——表头 + 一行示例（带 BOM，Excel 打开中文不乱码）；
+// 星期写法「周一」与数字均可（src/lib/import/parsers.ts），示例用已验证的「周一」
+function downloadTemplate(kind: 'course' | 'task'): void {
+  const lines =
+    kind === 'course'
+      ? ['课程名,教师,地点,星期,开始节,结束节', '高等数学,张老师,教一-305,周一,1,2']
+      : ['标题,截止日期,计划时长,备注', '复习高等数学第三章,2026-12-20,90,图书馆'];
+  const blob = new Blob([`﻿${lines.join('\r\n')}`], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = kind === 'course' ? '课表模板.csv' : '任务模板.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 export default function DataSection() {
   const [dirs, setDirs] = useState<AppDirs | null>(null);
   const [busy, setBusy] = useState(false);
@@ -334,10 +350,17 @@ export default function DataSection() {
       <hr className={styles.divider} />
       <h3>导入课表与任务</h3>
       <p className={styles.muted}>
-        课程表 CSV 需含「课程名 / 星期 / 开始节 / 结束节」，可选「教师、地点、单双周、学分」；
-        任务 CSV 需含「标题」，可选「类型、形态、截止日期、计划时长、优先级、方向、投资属性、投入权重、标签、备注」；
-        .ics 的日历事件会导入为截止型任务。导入后会自动回读并提示条数。
+        下载模板，照着示例填即可：课表至少填「课程名、星期、开始节、结束节」，任务至少填「标题」。
+        .ics 日历事件会导入为截止型任务。
       </p>
+      <div className={styles.row}>
+        <button className={styles.btn} onClick={() => downloadTemplate('course')}>
+          下载课表模板
+        </button>
+        <button className={styles.btn} onClick={() => downloadTemplate('task')}>
+          下载任务模板
+        </button>
+      </div>
       <div className={styles.row}>
         <button className={styles.btn} disabled={busy || restorePending} onClick={() => void onImportCourses()}>
           导入课程表 CSV…
@@ -359,8 +382,8 @@ export default function DataSection() {
       <hr className={styles.divider} />
       <h3>全量导入导出（JSON）</h3>
       <p className={styles.muted}>
-        导出全部业务数据为可读 JSON，默认排除 API Key / 令牌等敏感设置（契约 F10）；
-        导入为整库替换模式（先清空再写入），来自更新版本 schema 的备份会被拒绝。
+        导出全部业务数据为 JSON 文件（不含 API Key 等敏感信息）。
+        注意：导入会替换现有全部数据，建议先手动备份。
       </p>
       <div className={styles.row}>
         <button className={styles.btn} disabled={busy || restorePending} onClick={() => void onExportJson()}>
@@ -372,9 +395,9 @@ export default function DataSection() {
       </div>
 
       <hr className={styles.divider} />
-      <h3>本地使用计数（F16.5）</h3>
+      <h3>本地使用计数</h3>
       <p className={styles.muted}>
-        关键功能的使用次数只保存在本机 SQLite（local_counters 表），用于功能使用统计，默认不外发。
+        关键功能的使用次数只保存在本机，用于使用统计，不会外发。
       </p>
       <div className={styles.row}>
         <button className={styles.btn} disabled={busy || restorePending} onClick={() => void onLoadCounters()}>

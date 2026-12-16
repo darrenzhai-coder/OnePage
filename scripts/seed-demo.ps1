@@ -121,12 +121,17 @@ function New-Courses {
             defaultInvestment = $item.investment
         })
     }
+    $weekStartDate = ConvertFrom-IsoDate $WeekStart
+    $isFirstSemester = $weekStartDate.Month -ge 7
+    $academicStartYear = if ($isFirstSemester) { $weekStartDate.Year } else { $weekStartDate.Year - 1 }
+    $academicYear = '{0}-{1}' -f $academicStartYear, ($academicStartYear + 1)
+    $semesterLabel = if ($isFirstSemester) { '第一学期' } else { '第二学期' }
     return [pscustomobject]@{
         semester = [pscustomobject]@{
             id          = $SemesterId
-            name        = '2024-2025 学年 第二学期'
-            academicYear = '2024-2025'
-            index       = 2
+            name        = ('{0} 学年 {1}' -f $academicYear, $semesterLabel)
+            academicYear = $academicYear
+            index       = $(if ($isFirstSemester) { 1 } else { 2 })
             startDate   = $semStart
             endDate     = $semEnd
             totalWeeks  = 16

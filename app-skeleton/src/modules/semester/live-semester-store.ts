@@ -25,10 +25,24 @@ const KEY_SCHEDULE = 'semester.schedule';
 
 type Repos = Awaited<ReturnType<typeof getRepos>>;
 
+let lastLiveDbError: string | null = null;
+
+/** 最近一次数据层初始化失败的真实原因（供首启错误提示与诊断读取） */
+export function getLastLiveDbError(): string | null {
+  return lastLiveDbError;
+}
+
 async function liveRepos(): Promise<Repos | null> {
   try {
     return await getRepos();
-  } catch {
+  } catch (e) {
+    // 数据层失败不得静默吞错：console + 经 settings-port 的 Store 兜底落盘
+    // （DB 故障时 settings-fallback.json 仍可写，是启动后唯一可读的诊断通道）
+    lastLiveDbError = e instanceof Error ? e.message : String(e);
+    console.error('[db] 数据层初始化失败:', e);
+    void import('@/app/settings-port')
+      .then((p) => p.setSettingValue('debug.lastDbError', lastLiveDbError ?? 'unknown'))
+      .catch(() => undefined);
     return null;
   }
 }

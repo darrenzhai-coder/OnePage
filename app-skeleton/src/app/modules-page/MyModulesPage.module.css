@@ -235,6 +235,13 @@
   outline: none;
 }
 
+/* P1：键盘焦点可见——2px 主色外环（:focus-visible 鼠标点击不触发） */
+.titleInput:focus-visible {
+  outline: 2px solid var(--app-primary);
+  outline-offset: 1px;
+  border-color: var(--app-primary);
+}
+
 /* 空态就地操作（T-28 今日待办 / T-29 课表） */
 .emptyAdd {
   display: flex;
@@ -262,8 +269,13 @@
 }
 
 .emptyAddInput:focus {
-  outline: none;
-  border-color: var(--app-accent, var(--app-text-muted));
+  border-color: var(--app-primary);
+}
+
+/* P1：键盘焦点外环（替代 outline:none + 未定义的 --app-accent 旧令牌） */
+.emptyAddInput:focus-visible {
+  outline: 2px solid var(--app-primary);
+  outline-offset: 1px;
 }
 
 .emptyAddSelect {

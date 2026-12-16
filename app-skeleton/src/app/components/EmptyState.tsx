@@ -13,7 +13,7 @@ interface EmptyStateProps {
 
 export default function EmptyState({ icon: Icon, title, desc, action }: EmptyStateProps) {
   return (
-    <div className="ui-empty">
+    <div className="ui-empty" role="status">
       <span className="ui-empty-icon">
         <Icon size={28} strokeWidth={1.5} />
       </span>

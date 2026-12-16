@@ -23,6 +23,7 @@ import type { ClockInterval, FixedBlock, FreeTimeContext } from '@/lib/schedule/
 import { DEFAULT_SCHEDULE } from '@/modules/semester/sections';
 import type { ScheduleConfig } from '@/modules/semester/sections';
 import { parseISODate } from '@/lib/db/dates';
+import { onTaskChanged } from '@/lib/db/events';
 import {
   computeUrgencyBatch,
   resolvePlanMinutes,
@@ -175,6 +176,11 @@ export async function loadScheduleSnapshot(force = false): Promise<ScheduleSnaps
 export function invalidateScheduleSnapshot(): void {
   snapshotCache = null;
 }
+
+// P0：统一失效入口——任何写库方广播 notifyTaskChanged（含其他窗口的 Tauri 桥回声），
+// 调度快照缓存立即失效，紧迫度/空闲时段按新数据重算。
+// 服务单例常驻订阅，不随组件卸载；模块未被加载时缓存尚不存在，无需处理。
+onTaskChanged(() => invalidateScheduleSnapshot());
 
 export interface TaskUrgencyOptions {
   /** 依赖未完成的任务：显示被阻塞，不进入排期建议 */

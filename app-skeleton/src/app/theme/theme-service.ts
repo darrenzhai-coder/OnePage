@@ -38,10 +38,17 @@ export function applyPreset(preset: ThemePreset): void {
   }, 340);
 }
 
-/** 启动时调用：读取持久化的预置主题；无记录时用默认 */
+/** P4：用户未显式选择主题时，跟随系统明暗（深色 → 深空预设） */
+function systemDefaultPresetId(): string {
+  const dark =
+    typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches;
+  return dark ? 'linear-night' : DEFAULT_PRESET_ID;
+}
+
+/** 启动时调用：读取持久化的预置主题；无记录时跟随系统 */
 export async function applySavedTheme(): Promise<void> {
   const saved = await getSettingValue(THEME_PRESET_KEY);
-  applyPreset(getPreset(saved ?? DEFAULT_PRESET_ID));
+  applyPreset(getPreset(saved ?? systemDefaultPresetId()));
 }
 
 /** 应用并持久化预置主题 */
@@ -52,7 +59,7 @@ export async function saveThemePreset(id: string): Promise<void> {
 }
 
 export async function getSavedThemePreset(): Promise<string> {
-  return (await getSettingValue(THEME_PRESET_KEY)) ?? DEFAULT_PRESET_ID;
+  return (await getSettingValue(THEME_PRESET_KEY)) ?? systemDefaultPresetId();
 }
 
 /** 启动时调用：读取持久化的自定义 CSS 并注入 */

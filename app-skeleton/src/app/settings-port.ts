@@ -1,6 +1,8 @@
 // 设置项持久化端口：settings 表为契约口径（key/value），SQL 属 hhy 数据层。
 // hhy 的 settings repository（A1）就位后自动接管；此前用 tauri-plugin-store 兜底。
 // 仅 @/app/shell-api 可调用本端口。
+// 例外：live-semester-store 在数据层初始化失败时写入 debug.lastDbError 诊断键——
+// DB 故障时本端口的 Store 兜底仍可落盘，是唯一可用的诊断通道。
 
 const isMock = import.meta.env.VITE_USE_MOCK === '1';
 

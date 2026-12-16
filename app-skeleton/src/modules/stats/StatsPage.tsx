@@ -105,7 +105,7 @@ export default function StatsPage() {
       setCopyFallback({ filename, text });
       setExportFeedback({
         kind: 'error',
-        message: `下载被浏览器/WebView 拦截（${result.reason ?? '未知原因'}），已打开复制面板`,
+          message: `下载被系统拦截（${result.reason ?? '未知原因'}），已打开复制面板`,
       });
     } catch (cause) {
       setExportFeedback({
@@ -145,7 +145,7 @@ export default function StatsPage() {
         <div className={styles.toolbar}>
           <span
             className={`${styles.badge} ${dataset?.source === 'mock' ? styles.badgeMock : styles.badgeOk}`}
-            title={dataset?.source === 'mock' ? '浏览器预览：fixtures 演示数据' : '数据保存在本机 SQLite，不会自动上传'}
+            title={dataset?.source === 'mock' ? '当前为演示数据，用于预览功能' : '数据保存在本机，不会自动上传'}
           >
             {dataset?.source === 'mock' ? '演示数据' : '本机数据'}
           </span>

@@ -69,10 +69,15 @@ export default function TaskDetailDrawer(props: TaskDetailDrawerProps): JSX.Elem
     didFocusTitle.current = false;
   }, [taskId]);
 
+  // P1：加载竞态防护——快速切换 taskId 时，旧请求的迟到响应不得覆盖新任务数据
+  const loadSeq = useRef(0);
   const load = useCallback(async () => {
+    const seq = ++loadSeq.current;
+    const stale = (): boolean => seq !== loadSeq.current;
     try {
       const repos = await getRepos();
       const t = await repos.tasks.get(taskId);
+      if (stale()) return;
       if (!t) {
         setError('任务不存在或已删除');
         setTask(null);
@@ -84,6 +89,7 @@ export default function TaskDetailDrawer(props: TaskDetailDrawerProps): JSX.Elem
         repos.tasks.list(),
         repos.taskTypes.list(),
       ]);
+      if (stale()) return;
       setTask(t);
       setDeps(d);
       setDependents(dd);
@@ -91,6 +97,7 @@ export default function TaskDetailDrawer(props: TaskDetailDrawerProps): JSX.Elem
       setTypes(tt);
       setError(null);
     } catch (err) {
+      if (stale()) return;
       setError(err instanceof Error ? err.message : String(err));
     }
   }, [taskId]);

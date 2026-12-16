@@ -21,6 +21,24 @@ export default function SettingsPage() {
   );
 
   const [active, setActive] = useState(sections[0]?.id ?? '');
+
+  // P1：支持「去设置直达指定分区」（如 AI 抽屉无 Key 时直达 AI 分区）。
+  // 设置页懒加载可能晚于跳转事件：调用方先写 sessionStorage，这里挂载时消费；
+  // 页面已挂载时通过 onepage:settings-section 事件切换。键名与 AiDrawer 保持一致。
+  useEffect(() => {
+    const pending = sessionStorage.getItem('onepage.settings.pendingSection');
+    if (pending) {
+      sessionStorage.removeItem('onepage.settings.pendingSection');
+      setActive(pending);
+    }
+    const onSection = (e: Event): void => {
+      const id = (e as CustomEvent<string>).detail;
+      if (id) setActive(id);
+    };
+    window.addEventListener('onepage:settings-section', onSection);
+    return () => window.removeEventListener('onepage:settings-section', onSection);
+  }, []);
+
   const activeSection = sections.find((s) => s.id === active) ?? sections[0];
   const ActiveComponent = activeSection?.component;
 

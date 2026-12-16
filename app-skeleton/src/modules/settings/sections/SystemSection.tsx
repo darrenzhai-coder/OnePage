@@ -337,12 +337,12 @@ export default function SystemSection() {
           取消
         </button>
       </div>
-      <p className={styles.muted}>热键在任意窗口唤起快速录入（B1 模块接入后生效）。</p>
+      <p className={styles.muted}>设置后可在任意窗口按热键唤起快速录入。</p>
 
       <hr className={styles.divider} />
-      <h3>任务类型系数（紧迫度 t）</h3>
+      <h3>任务类型系数</h3>
       <p className={styles.muted}>
-        紧迫度 U = min(1, c) × w × t。类型系数越大，同一截止压力下越靠前（默认 1.0，可在 0.5–2.0 调整）。
+        系数越大，这类任务在「最紧迫」排序中越靠前。默认 1.0，可在 0.5–2.0 之间调整。
       </p>
       {taskTypes.length === 0 && <p className={styles.muted}>暂无任务类型。</p>}
       {taskTypes.map((type) => (
@@ -373,8 +373,8 @@ export default function SystemSection() {
       <hr className={styles.divider} />
       <h3>固定生活块</h3>
       <p className={styles.muted}>
-        空闲时段 = 学期日历扣除课程、时间块任务与这些固定块。默认睡眠 00:00–07:00；
-        未导入课表时按下面的工作时段估算，并提示「导入课表后更准确」。
+        固定块（如睡眠、吃饭）占掉的时间不会安排任务。未导入课表时按下面的工作时段估算，
+        导入课表后空闲时段会更准确。
       </p>
       <div className={styles.row}>
         <span style={{ minWidth: 120 }}>工作时段（无课表时）</span>
@@ -474,7 +474,7 @@ export default function SystemSection() {
           直接退出
         </label>
       </div>
-      <p className={styles.muted}>托盘菜单：打开主界面 / 暂停提醒 / 退出。（由外壳 Rust 侧提供）</p>
+      <p className={styles.muted}>托盘菜单：打开主界面 / 暂停提醒 / 退出。</p>
     </section>
   );
 }

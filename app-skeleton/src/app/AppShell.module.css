@@ -51,19 +51,21 @@
 
 /* 金属扫光（动效库「Metallic Shimmer Text」）：品牌文字缓慢流光 */
 .brandText {
+  /* P4：品牌流光改主题感知（原硬编码 slate 色在深空卡片上对比度仅 2.38:1） */
   background: linear-gradient(
     110deg,
-    #475569 15%,
-    #94a3b8 38%,
-    #e2e8f0 50%,
-    #94a3b8 62%,
-    #475569 85%
+    color-mix(in srgb, var(--app-text) 82%, var(--app-bg)) 15%,
+    color-mix(in srgb, var(--app-text) 45%, var(--app-bg)) 38%,
+    color-mix(in srgb, var(--app-text) 15%, var(--app-bg)) 50%,
+    color-mix(in srgb, var(--app-text) 45%, var(--app-bg)) 62%,
+    color-mix(in srgb, var(--app-text) 82%, var(--app-bg)) 85%
   );
   background-size: 250% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: brand-shimmer 3.2s linear infinite;
+  /* 精修 D4：流光降频到 6s 一轮，减少视觉干扰 */
+  animation: brand-shimmer 6s linear infinite;
 }
 
 @keyframes brand-shimmer {

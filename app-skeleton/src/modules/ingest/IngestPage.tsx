@@ -236,6 +236,8 @@ export default function IngestPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [replayNote, setReplayNote] = useState<string | null>(null);
+  // P2：识别引擎/置信度/耗时等技术详情——悬浮在状态徽章上才显示，不占常驻文案
+  const [ocrDetail, setOcrDetail] = useState<string | null>(null);
   const [courseDrafts, setCourseDrafts] = useState<CourseDraft[]>([]);
   // 截图里识别到作息时间后自动应用到设置，并保留旧值供「恢复原作息」
   const [scheduleNote, setScheduleNote] = useState<{
@@ -482,11 +484,16 @@ export default function IngestPage() {
       ocrText: string;
     }> => {
       const ocr = await ocrImage(path);
-        setReplayNote(
-          ocr.replay
-            ? `样本回放：${path.split(/[\\/]/).pop()}（真 OCR 未接通，识别文本来自 fixtures/ocr-samples）`
-            : `识别引擎 ${ocr.engine}，置信度 ${(ocr.confidence * 100).toFixed(0)}%，耗时 ${ocr.elapsedMs}ms`,
-        );
+        // P2：默认只显示「识别完成，请核对」；引擎/置信度/耗时收进徽章悬浮详情
+        if (ocr.replay) {
+          setReplayNote(`演示模式：识别结果来自样本（${path.split(/[\\/]/).pop()}）`);
+          setOcrDetail(null);
+        } else {
+          setReplayNote('识别完成，请核对');
+          setOcrDetail(
+            `识别引擎 ${ocr.engine} · 置信度 ${(ocr.confidence * 100).toFixed(0)}% · 耗时 ${ocr.elapsedMs}ms`,
+          );
+        }
         // ① 彩色课程块优先：按格子底色定位，不会因为「教研楼」等地点文字缺失而整格漏掉
         //    （周一「信号与系统」「习近平新时代…」就是因为地点锚点丢失/错列才漏的）
         // 先找彩色块：列/节次的推断可以借块的几何位置校准（Windows OCR 往往认不全表头）
@@ -1139,7 +1146,12 @@ export default function IngestPage() {
 
         {replayNote && (
           <div className={styles.row}>
-            <span className={`${styles.badge} ${styles.badgeReplay}`}>{replayNote}</span>
+            <span
+              className={`${styles.badge} ${styles.badgeReplay}`}
+              title={ocrDetail ?? undefined}
+            >
+              {replayNote}
+            </span>
           </div>
         )}
         {error && <div className={styles.error}>{error}</div>}
@@ -1155,7 +1167,7 @@ export default function IngestPage() {
             （{scheduleNote.evidence}）。已生成的时间块任务未改动。
             <button
               type="button"
-              className={styles.secondaryBtn}
+              className="ui-btn-ghost"
               style={{ marginLeft: 8, padding: '2px 8px' }}
               onClick={() => void restoreSchedule()}
             >
@@ -1220,14 +1232,14 @@ export default function IngestPage() {
       <section className={styles.card}>
         <div className={styles.cardHead}>
           <h3>入库状态</h3>
-          <span className={styles.hint}>{live ? '数据层 · SQLite' : 'mock 仓库 · localStorage'}</span>
+          <span className={styles.hint}>{live ? '数据保存在本机' : '当前为演示数据'}</span>
         </div>
         <div className={styles.row}>
           <span className={styles.hint}>已入库 {stored} 条{statsText(stats) !== '' ? ` · ${statsText(stats)}` : ''}</span>
           {!live && (
             <button
               type="button"
-              className={styles.secondaryBtn}
+              className="ui-btn-ghost"
               onClick={() => void ingestMockStore.reset().then(refreshCount)}
             >
               清空 mock 数据

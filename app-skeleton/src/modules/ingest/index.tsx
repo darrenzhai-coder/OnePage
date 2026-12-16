@@ -1,5 +1,8 @@
+import { lazy } from 'react';
 import type { ModuleDefinition } from '@contracts/types';
-import IngestPage from './IngestPage';
+
+// P2：页面懒加载，入口仅留元数据
+const IngestPage = lazy(() => import('./IngestPage'));
 
 // 模块入口：目录名 = 模块 id，外壳用 import.meta.glob 自动发现。
 const moduleDef: ModuleDefinition = {

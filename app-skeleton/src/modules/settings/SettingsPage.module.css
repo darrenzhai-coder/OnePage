@@ -55,10 +55,18 @@
   background: var(--app-surface);
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-lg);
-  padding: 16px;
+  /* 精修 D2：与全局 .ui-card 同规格（20px 内边距 + 一级阴影） */
+  padding: var(--app-space-5, 20px);
+  box-shadow: var(--app-shadow-sm);
   overflow-y: auto;
   /* 二级分区长短不一，固定滚动条槽位避免左右跳动 */
   scrollbar-gutter: stable;
+}
+
+/* 精修 D4：深色下以边框分层、去阴影（与 ui.css 的 .ui-card 规则一致） */
+:global(html[data-theme='linear-night']) .sectionBody {
+  border-color: color-mix(in srgb, var(--app-border) 60%, var(--app-text-muted));
+  box-shadow: none;
 }
 
 .muted {

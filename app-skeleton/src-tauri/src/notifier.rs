@@ -106,10 +106,17 @@ async fn tick(app: &AppHandle, reminded: &mut HashSet<String>, last_day: &mut St
         *last_day = day.clone();
     }
 
-    let settings = sqlx::query("SELECT key, value FROM settings WHERE key LIKE 'notification.%'")
+    // P3：设置读取失败不得按「默认全开」继续弹通知——记录并跳过本轮
+    let settings = match sqlx::query("SELECT key, value FROM settings WHERE key LIKE 'notification.%'")
         .fetch_all(&pool)
         .await
-        .unwrap_or_default();
+    {
+        Ok(rows) => rows,
+        Err(e) => {
+            eprintln!("[notifier] 读取通知设置失败，本轮跳过: {e}");
+            return;
+        }
+    };
     let get = |k: &str| -> Option<String> {
         settings
             .iter()
@@ -129,13 +136,20 @@ async fn tick(app: &AppHandle, reminded: &mut HashSet<String>, last_day: &mut St
         return;
     }
 
-    let tasks = sqlx::query(
+    // P3：任务查询失败同样显式记录，不静默当作「今天没有到期任务」
+    let tasks = match sqlx::query(
         "SELECT id, title FROM tasks WHERE deleted_at IS NULL AND status <> 'done' AND due_date = ?1",
     )
     .bind(&day)
     .fetch_all(&pool)
     .await
-    .unwrap_or_default();
+    {
+        Ok(rows) => rows,
+        Err(e) => {
+            eprintln!("[notifier] 查询到期任务失败，本轮跳过: {e}");
+            return;
+        }
+    };
 
     for t in tasks {
         let id: String = t.get("id");
@@ -147,23 +161,46 @@ async fn tick(app: &AppHandle, reminded: &mut HashSet<String>, last_day: &mut St
         // 这样点击时才能定位到具体任务（D2-1）
         let notification_id = NEXT_NOTIFICATION_ID.fetch_add(1, Ordering::Relaxed);
         remember_task(notification_id, &id);
-        let _ = app
+        // P3：发送成功才标记已提醒；失败下轮重试（原实现发失败也标记，用户永远收不到）
+        match app
             .notification()
             .builder()
             .id(notification_id)
             .title("任务截止提醒")
             .body(format!("「{title}」今天到期"))
-            .show();
-        reminded.insert(id);
+            .show()
+        {
+            Ok(_) => {
+                reminded.insert(id);
+            }
+            Err(e) => eprintln!("[notifier] 通知发送失败（下轮重试）task={id}: {e}"),
+        }
     }
+}
+
+/// P3：仅接受 ASCII `HH:mm` 前缀；非 ASCII 或畸形输入视为未设置。
+/// 原实现直接 `&s[..5]`，非 ASCII 字符串会在非字符边界切片 panic。
+fn hhmm(s: &str) -> Option<&str> {
+    let b = s.as_bytes();
+    if b.len() < 5 || !b[..5].is_ascii() {
+        return None;
+    }
+    if !(b[0].is_ascii_digit()
+        && b[1].is_ascii_digit()
+        && b[2] == b':'
+        && b[3].is_ascii_digit()
+        && b[4].is_ascii_digit())
+    {
+        return None;
+    }
+    Some(&s[..5])
 }
 
 /// 免打扰判断：HH:MM 字典序比较；支持跨零点（start > end 表示夜间段）
 fn in_dnd(now: &str, start: &str, end: &str) -> bool {
-    if start.len() < 5 || end.len() < 5 || now.len() < 5 {
+    let (Some(n), Some(s), Some(e)) = (hhmm(now), hhmm(start), hhmm(end)) else {
         return false;
-    }
-    let (n, s, e) = (&now[..5], &start[..5], &end[..5]);
+    };
     if s == e {
         return false;
     }
@@ -220,5 +257,15 @@ mod tests {
         assert!(in_dnd("06:59:00", "22:00", "07:00"));
         assert!(!in_dnd("12:00:00", "22:00", "07:00"));
         assert!(!in_dnd("07:30:00", "22:00", "07:00"));
+    }
+
+    #[test]
+    fn dnd_rejects_non_ascii_and_malformed() {
+        // 非 ASCII 输入原实现会切片 panic，现在必须安全返回 false
+        assert!(!in_dnd("23:30:00", "晚上十点", "07:00"));
+        assert!(!in_dnd("23:30:00", "22：00", "07:00")); // 全角冒号
+        assert!(!in_dnd("23:30:00", "2:00", "07:00")); // 单位数小时
+        assert!(!in_dnd("23:30:00", "ab:cd", "07:00"));
+        assert!(!in_dnd("23:30:00", "22:0", "07:00")); // 长度不足
     }
 }

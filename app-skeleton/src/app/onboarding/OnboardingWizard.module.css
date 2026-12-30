@@ -588,6 +588,15 @@
   flex: 1 1 auto;
 }
 
+.dueField {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--app-text-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
 .warn {
   margin: 12px 0 0;
   font-size: 12.5px;

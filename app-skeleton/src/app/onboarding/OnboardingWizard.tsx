@@ -255,6 +255,7 @@ export default function OnboardingWizard({
   const [templates, setTemplates] = useState<TaskTemplate[]>([]);
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [freeText, setFreeText] = useState('');
+  const [freeDueDate, setFreeDueDate] = useState(today);
   const [restored, setRestored] = useState(false);
 
   // ---- 断点恢复（只恢复步数与学期草稿；课程与勾选在到达对应步时重建）----
@@ -356,7 +357,7 @@ export default function OnboardingWizard({
                 crossSemester: false,
                 priority: 'medium',
                 subtasks: [],
-                tags: ['示例'],
+                tags: input.isCustom ? [] : ['示例'],
               })
               .then((t) => ({ id: t.id })),
           getSetting: (k) => getSetting(k).catch(() => null),
@@ -375,6 +376,7 @@ export default function OnboardingWizard({
             planMinutes: t.planMinutes,
           })),
           freeText,
+            freeDueDate: freeDueDate || today,
         },
       );
       trackUsage('onboarding.step.3.complete');
@@ -394,7 +396,7 @@ export default function OnboardingWizard({
       toast(`初始化失败：${message}`, 'error');
       setBusy(false);
     }
-  }, [semester, courses, templates, checked, freeText, leave]);
+  }, [semester, courses, templates, checked, freeText, freeDueDate, today, leave]);
 
   // ---- 键盘：Enter 前进 / Esc 先确认 ----
   const primaryRef = useRef<HTMLButtonElement | null>(null);
@@ -842,7 +844,8 @@ export default function OnboardingWizard({
             <div className={styles.manualRow}>
               <input
                 className={styles.input}
-                placeholder="或者自己写一条，例如「周五交高数作业」"
+                placeholder="或者自己写一条，例如「交高数作业」"
+                maxLength={200}
                 value={freeText}
                 onChange={(e) => setFreeText(e.target.value)}
                 onKeyDown={(e) => {
@@ -853,6 +856,17 @@ export default function OnboardingWizard({
                 }}
                 data-testid="free-task"
               />
+              <label className={styles.dueField}>
+                截止日期
+                <input
+                  className={styles.input}
+                  type="date"
+                  value={freeDueDate}
+                  onChange={(e) => setFreeDueDate(e.target.value)}
+                  onBlur={() => { if (!freeDueDate) setFreeDueDate(today); }}
+                  data-testid="free-task-due"
+                />
+              </label>
             </div>
           </div>
         )}

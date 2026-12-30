@@ -10,6 +10,7 @@
 
 import { test } from '../__tests__/harness.ts';
 import assert from 'node:assert/strict';
+import { toISODate } from '../dates.ts';
 
 import { createMigratedDb, seedDemoTaskTypes } from '../__tests__/sqlite-executor.ts';
 import { createTaskRepo } from '../repositories/task-repo.ts';
@@ -124,6 +125,65 @@ function setup(): {
     },
   };
 }
+
+test('手写任务使用指定日期，清除模板后仍保留', async () => {
+  const s = setup();
+  try {
+    const { taskIds } = await commitOnboarding(s.ports, {
+      semester: defaultSemester('2026-09-16'),
+      courses: [],
+      tasks: [{ title: '示例', form: 'deadline', dueDate: '2026-09-17' }],
+      freeText: '  交作业  ',
+      freeDueDate: '2026-09-23',
+    });
+    assert.equal(taskIds.length, 2);
+    assert.deepEqual(await s.demoIds(), [taskIds[0]]);
+    await clearOnboardingDemoTasks({ ...s.ports, softDelete: s.softDelete });
+    const rows = await s.exec.select<Array<{ title: string; due_date: string }>>(
+      'SELECT title, due_date FROM tasks WHERE deleted_at IS NULL',
+    );
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].title, '交作业');
+    assert.equal(rows[0].due_date, '2026-09-23');
+  } finally {
+    s.close();
+  }
+});
+
+test('手写任务清空截止日期时使用本地今天', async () => {
+  const s = setup();
+  try {
+    const today = toISODate(new Date());
+    await commitOnboarding(s.ports, {
+      semester: defaultSemester(today), courses: [], tasks: [], freeText: '作业', freeDueDate: '',
+    });
+    const [row] = await s.exec.select<Array<{ due_date: string }>>('SELECT due_date FROM tasks');
+    assert.ok([today, toISODate(new Date())].includes(row.due_date));
+  } finally {
+    s.close();
+  }
+});
+
+test('手写任务日期无效时先报错，重试不会重复写入课程和模板', async () => {
+  const s = setup();
+  try {
+    const input = {
+      semester: defaultSemester('2026-09-16'),
+      courses: [{ name: '物理', weekday: 2, startSection: 1, endSection: 2 }],
+      tasks: [{ title: '示例', form: 'deadline' as const, dueDate: '2026-09-17' }],
+      freeText: '交作业',
+    };
+    await assert.rejects(commitOnboarding(s.ports, { ...input, freeDueDate: '2026-02-30' }), /截止日期/);
+    const before = await s.counts();
+    assert.equal(before.semesters + before.courses + before.tasks, 0);
+    await commitOnboarding(s.ports, { ...input, freeDueDate: '2026-09-20' });
+    const after = await s.counts();
+    assert.equal(after.courses, 1);
+    assert.equal(after.tasks, 2);
+  } finally {
+    s.close();
+  }
+});
 
 test('B1：全新库走完向导 → semesters=1、courses>=1、tasks>=2，且 id 记进示例列表', async () => {
   const s = setup();

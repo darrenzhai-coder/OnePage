@@ -10,6 +10,7 @@
 //   测试传同一套仓储但挂在临时库上——两边跑的是**同一段逻辑**。
 
 import type { TaskForm } from '@contracts/types';
+import { isISODate, toISODate } from '../../lib/db/dates';
 import { SEEDED_SEMESTER_ID } from '../../modules/semester/semester-store';
 import {
   DEMO_TASK_IDS_KEY,
@@ -56,7 +57,7 @@ export interface OnboardingPorts {
     courseStatus: 'taking';
   }): Promise<boolean>;
   createTask(
-    input: OnboardingTaskDraft & { semesterId: string; crossSemester?: boolean },
+    input: OnboardingTaskDraft & { semesterId: string; crossSemester?: boolean; isCustom?: boolean },
   ): Promise<{ id: string }>;
   getSetting(key: string): Promise<string | null>;
   setSetting(key: string, value: string): Promise<void>;
@@ -75,6 +76,7 @@ export interface OnboardingCommitInput {
   tasks: readonly OnboardingTaskDraft[];
   /** 「自己写一条」的标题，可为空 */
   freeText?: string;
+  freeDueDate?: string;
 }
 
 export interface OnboardingCommitResult {
@@ -96,6 +98,12 @@ export async function commitOnboarding(
   ports: OnboardingPorts,
   input: OnboardingCommitInput,
 ): Promise<OnboardingCommitResult> {
+  // 在写入学期、课程和模板任务之前校验手写任务，避免失败重试时重复插入。
+  const free = input.freeText?.trim();
+  const dueDate = input.freeDueDate || toISODate(new Date());
+  if (free && !isISODate(dueDate)) throw new Error('请为手写任务选择有效的截止日期');
+  if (free && free.length > 200) throw new Error('任务标题不能超过 200 字');
+
   // 空库启动时 live-semester-store 已经落了一个兜底学期；向导必须复用它，
   // 否则完成后库里有两条 active 学期（实测 semesters=2，违反 #33 的 semesters=1）。
   const existingIds = ports.listSemesterIds
@@ -149,15 +157,18 @@ export async function commitOnboarding(
     taskIds.push(created.id);
   }
 
-  const free = input.freeText?.trim();
+  // 设置里的“清除示例数据”只应清除勾选的模板任务。
+  const demoIds = [...taskIds];
   if (free) {
-    const created = await ports.createTask({ title: free, form: 'deadline', semesterId });
+    const created = await ports.createTask({
+      title: free, form: 'deadline', dueDate, semesterId, isCustom: true,
+    });
     taskIds.push(created.id);
   }
 
   const prev = parseDemoIds(await ports.getSetting(DEMO_TASK_IDS_KEY).catch(() => null));
   await ports
-    .setSetting(DEMO_TASK_IDS_KEY, JSON.stringify(mergeDemoIds(prev, taskIds)))
+    .setSetting(DEMO_TASK_IDS_KEY, JSON.stringify(mergeDemoIds(prev, demoIds)))
     .catch(() => undefined);
 
   return { semesterId, courseCount: input.courses.length, taskIds };

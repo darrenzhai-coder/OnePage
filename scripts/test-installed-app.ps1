@@ -56,7 +56,13 @@ function Find-Control([string]$name, [ControlType]$type) {
 function Invoke-Button([string]$name) {
     $button = Find-Control $name ([ControlType]::Button)
     Write-Host "Click $($button.Current.Name)"
-    $button.GetCurrentPattern([InvokePattern]::Pattern).Invoke()
+    $pattern = $null
+    if ($button.TryGetCurrentPattern([InvokePattern]::Pattern, [ref]$pattern)) {
+        $pattern.Invoke()
+    } else {
+        # The Help button exposes aria-expanded via the ExpandCollapse pattern.
+        $button.GetCurrentPattern([ExpandCollapsePattern]::Pattern).Expand()
+    }
     Start-Sleep -Milliseconds 400
 }
 
@@ -80,7 +86,10 @@ try {
     Invoke-Button '完成，进入工作台'
     $message = (Find-Control '已放进|初始化失败').Current.Name
     Write-Host "First launch: $message"
-    if ($message -match '初始化失败') { throw $message }
+    if ($message -match '初始化失败') {
+        node "$PSScriptRoot/installed-app.cjs" --diagnose
+        throw $message
+    }
     Start-Sleep -Seconds 1
     # The close button hides to tray. Stop only the process started by this test.
     $process.Kill()

@@ -13,22 +13,36 @@ const course = '测试课程'
 const task = '整理测试笔记'
 
 async function withApp(port, run) {
-  const endpoint = 'http://127.0.0.1:' + port
+  let endpoint
   const child = spawn(exe, [], {
     cwd: dirname(exe),
-    stdio: 'inherit',
-    env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:
-      '--remote-debugging-address=127.0.0.1 --remote-debugging-port=' + port }
+    stdio: 'ignore',
+    env: { ...process.env,
+      WEBVIEW2_USER_DATA_FOLDER: join(process.env.RUNNER_TEMP, 'onepage-webview'),
+      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=' + port }
   })
   const exited = once(child, 'exit')
   let browser, page
   const errors = []
   try {
-    for (let i = 0; i < 100; i++) {
+    for (let i = 0; i < 100 && !endpoint; i++) {
       if (child.exitCode !== null) throw Error('OnePage exited with ' + child.exitCode)
-      const targets = await fetch(endpoint + '/json/list').then(r => r.json()).catch(() => [])
-      if (targets.some(t => t.type === 'page' && t.url.includes('tauri.localhost'))) break
+      for (const host of ['127.0.0.1', '[::1]']) {
+        const url = 'http://' + host + ':' + port
+        const targets = await fetch(url + '/json/list').then(r => r.json()).catch(() => [])
+        if (targets.some(t => t.type === 'page')) {
+          console.log('WebView ready', url, targets.map(t => t.url.slice(0,60)))
+          endpoint = url
+          break
+        }
+      }
       await wait(300)
+    }
+    if (!endpoint) {
+      require('node:child_process').execFileSync('pwsh', ['-NoProfile', '-Command',
+        'Get-CimInstance Win32_Process -Filter "Name=\'msedgewebview2.exe\'" | Where-Object { $_.CommandLine -match "student-workbench|onepage-webview" } | ForEach-Object { $_.ProcessId; [regex]::Matches($_.CommandLine,"--remote-debugging-port=\\d+").Value }'
+      ], {stdio:'inherit'})
+      throw Error('No WebView endpoint')
     }
     browser = await chromium.connectOverCDP(endpoint, { timeout: 10000 })
     page = browser.contexts()[0].pages().find(p => p.url().includes('tauri.localhost'))
@@ -91,7 +105,7 @@ async function restart(page) {
 
 async function main() {
   assert.equal(process.env.RUNNER_ENVIRONMENT, 'github-hosted')
-  await withApp(19222, onboard)
-  await withApp(19223, restart)
+  await withApp(9222, onboard)
+  await withApp(9223, restart)
 }
 main().catch(err => { console.error(err); process.exitCode = 1 })

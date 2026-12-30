@@ -88,6 +88,11 @@ try {
     Write-Host "First launch: $message"
     if ($message -match '初始化失败') {
         node "$PSScriptRoot/installed-app.cjs" --diagnose
+        Start-Sleep -Seconds 4
+        Write-Host 'Retry once on disposable profile'
+        Invoke-Button '完成，进入工作台'
+        Start-Sleep -Seconds 1
+        node "$PSScriptRoot/installed-app.cjs" --diagnose
         throw $message
     }
     Start-Sleep -Seconds 1

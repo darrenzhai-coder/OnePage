@@ -1,0 +1,30 @@
+name: OnePage release installation test
+on:
+  push:
+    branches: [ci/installed-app]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        custom: ['yes', 'no']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install and test v27.0.3
+        shell: pwsh
+        env:
+          TEST_FREE_TASK: ${{ matrix.custom }}
+        run: |
+          $setup = Join-Path $env:RUNNER_TEMP 'OnePage_27.0.3_x64-setup.exe'
+          curl.exe -fLsS --retry 3 'https://github.com/darrenzhai-coder/OnePage/releases/download/v27.0.3/OnePage_27.0.3_x64-setup.exe' -o $setup
+          if ($LASTEXITCODE -or (Get-FileHash $setup).Hash -ne 'c6dd8bf26283f91410b3fd1a5ec5863181c88ed4207dfcc8a110d11726f05be5') { throw 'Unverified installer' }
+          ./scripts/test-installed-app.ps1 -Installer $setup
